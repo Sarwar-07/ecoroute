@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import {
   formatPickupDate,
   getPaymentStatus,
@@ -277,25 +278,20 @@ function MyPickupsContent() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            My Pickups
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Track request numbers, pay finalized invoices at Awaiting Payment,
-            and view recycling outcomes.
-          </p>
-        </div>
-
-        <Link
-          href="/dashboard/schedule"
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
-        >
-          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-          <span>New Pickup</span>
-        </Link>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Customer Portal"
+        title="My Pickups"
+        description="Track request numbers, pay finalized invoices at Awaiting Payment, and view recycling outcomes."
+        actions={
+          <Link
+            href="/dashboard/schedule"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+          >
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+            <span>New Pickup</span>
+          </Link>
+        }
+      />
 
       {/* Search & 9-Status Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -384,7 +380,7 @@ function MyPickupsContent() {
               <caption id="my-pickups-caption" className="sr-only">
                 Customer pickup request history
               </caption>
-              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              <thead className="sticky top-0 z-10 bg-emerald-50/40 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
                   <th
                     scope="col"
@@ -444,7 +440,7 @@ function MyPickupsContent() {
                   const isPaying = payingId === pickup._id;
 
                   return (
-                    <tr key={pickup._id} className="hover:bg-slate-50/80">
+                    <tr key={pickup._id} className="transition-colors hover:bg-emerald-50/30">
                       <th
                         scope="row"
                         className="py-3.5 pr-2.5 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-brand-forest"

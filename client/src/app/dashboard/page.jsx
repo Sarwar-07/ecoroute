@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import {
   formatPickupDate,
   getPaymentStatus,
@@ -101,48 +102,47 @@ export default function CustomerDashboardPage() {
       value: stats.total,
       icon: Package,
       accent: "bg-slate-100 text-slate-700",
+      topBorder: "border-t-slate-400",
     },
     {
       label: "Active / In Progress",
       value: stats.activeCount,
       icon: Clock,
       accent: "bg-amber-100 text-amber-700",
+      topBorder: "border-t-amber-500",
     },
     {
       label: "Completed",
       value: stats.completed,
       icon: CheckCircle2,
       accent: "bg-emerald-100 text-emerald-700",
+      topBorder: "border-t-emerald-500",
     },
     {
       label: "Total Spent",
       value: `$${stats.totalSpent.toFixed(2)}`,
       icon: DollarSign,
       accent: "bg-teal-100 text-teal-700",
+      topBorder: "border-t-teal-500",
     },
   ];
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Customer Dashboard
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Track your pickup requests, verified weights, invoices, and
-            recycling outcomes.
-          </p>
-        </div>
-
-        <Link
-          href="/dashboard/schedule"
-          className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
-        >
-          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-          <span>Schedule Pickup</span>
-        </Link>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Customer Portal"
+        title="Customer Dashboard"
+        description="Track your pickup requests, verified weights, invoices, and recycling outcomes."
+        actions={
+          <Link
+            href="/dashboard/schedule"
+            className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+          >
+            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+            <span>Schedule Pickup</span>
+          </Link>
+        }
+      />
 
       {error && (
         <div
@@ -178,7 +178,7 @@ export default function CustomerDashboardPage() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-md"
+                  className={`rounded-2xl border border-slate-200/90 border-t-2 ${card.topBorder} bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -255,7 +255,7 @@ export default function CustomerDashboardPage() {
               <caption id="recent-pickups-caption" className="sr-only">
                 Recent customer pickup requests
               </caption>
-              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              <thead className="sticky top-0 z-10 bg-emerald-50/40 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
                   <th
                     scope="col"
@@ -303,7 +303,7 @@ export default function CustomerDashboardPage() {
                     pickup.finalFee !== null && pickup.finalFee !== undefined;
 
                   return (
-                    <tr key={pickup._id} className="hover:bg-slate-50/80">
+                    <tr key={pickup._id} className="transition-colors hover:bg-emerald-50/30">
                       <th
                         scope="row"
                         className="py-3.5 pr-3 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-brand-forest"

@@ -5,6 +5,7 @@ import { RefreshCw, Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 
 const ROLE_TABS = [
   { key: "", label: "All Users" },
@@ -124,30 +125,25 @@ export default function AdminUsersPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            User Directory
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Manage account roles and active status across Customers, Operators,
-            and Admins.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            aria-hidden="true"
-          />
-          <span>Refresh</span>
-        </button>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Admin Console"
+        title="User Directory"
+        description="Manage account roles and active status across Customers, Operators, and Admins."
+        actions={
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>Refresh</span>
+          </button>
+        }
+      />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div role="tablist" aria-label="Filter users by role" className="flex flex-wrap gap-2">
@@ -230,7 +226,7 @@ export default function AdminUsersPage() {
               <caption id="admin-users-caption" className="sr-only">
                 Platform user accounts
               </caption>
-              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              <thead className="sticky top-0 z-10 bg-emerald-50/40 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
                   <th
                     scope="col"
@@ -276,7 +272,7 @@ export default function AdminUsersPage() {
                   const isBusy = busyId === user.id;
 
                   return (
-                    <tr key={user.id} className="hover:bg-slate-50/80">
+                    <tr key={user.id} className="transition-colors hover:bg-emerald-50/30">
                       <th
                         scope="row"
                         className="py-3.5 pr-3 pl-4 align-top font-semibold text-slate-900"

@@ -5,10 +5,20 @@ export default function EcoSurfaceBackground({
   variant = "light",
   bgImage = "/backgrounds/eco-surface.png",
   showImage = true,
+  subtle = false,
   className = "",
   contentClassName = "",
 }) {
   const isDark = variant === "dark";
+  const imageClass = isDark
+    ? "opacity-[0.22] blur-[2px]"
+    : subtle
+      ? "opacity-[0.16] blur-[3px]"
+      : "opacity-[0.34] blur-[2px]";
+  const lightWashClass = subtle
+    ? "bg-gradient-to-b from-[#f6fcf9]/82 via-[#eff8f3]/78 to-[#f8fcfb]/86"
+    : "bg-gradient-to-b from-[#f4fbf7]/68 via-[#ebf6f0]/58 to-[#f7fbf9]/70";
+  const strokeOpacity = isDark ? "0.14" : subtle ? "0.08" : "0.12";
 
   return (
     <div
@@ -26,9 +36,7 @@ export default function EcoSurfaceBackground({
             fill
             unoptimized
             sizes="100vw"
-            className={`scale-105 object-cover blur-[2px] ${
-              isDark ? "opacity-[0.22]" : "opacity-[0.34]"
-            }`}
+            className={`scale-105 object-cover ${imageClass}`}
           />
         </div>
       )}
@@ -53,15 +61,19 @@ export default function EcoSurfaceBackground({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#f4fbf7]/68 via-[#ebf6f0]/58 to-[#f7fbf9]/70"
+            className={`pointer-events-none absolute inset-0 ${lightWashClass}`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-emerald-200/25 blur-3xl"
+            className={`pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full blur-3xl ${
+              subtle ? "bg-emerald-200/18" : "bg-emerald-200/25"
+            }`}
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-1/5 h-80 w-80 rounded-full bg-teal-100/35 blur-3xl"
+            className={`pointer-events-none absolute bottom-0 left-1/5 h-80 w-80 rounded-full blur-3xl ${
+              subtle ? "bg-teal-100/22" : "bg-teal-100/35"
+            }`}
           />
         </>
       )}
@@ -77,21 +89,21 @@ export default function EcoSurfaceBackground({
           d="M-80 140 C 260 240, 560 40, 940 160 C 1200 240, 1340 110, 1520 150"
           fill="none"
           stroke={isDark ? "#a7f3d0" : "#059669"}
-          strokeOpacity={isDark ? "0.14" : "0.12"}
+          strokeOpacity={strokeOpacity}
           strokeWidth="1.5"
         />
         <path
           d="M-60 360 C 300 250, 620 470, 980 340 C 1220 250, 1360 390, 1520 330"
           fill="none"
           stroke={isDark ? "#a7f3d0" : "#059669"}
-          strokeOpacity={isDark ? "0.14" : "0.12"}
+          strokeOpacity={strokeOpacity}
           strokeWidth="1.5"
         />
         <path
           d="M-80 580 C 240 480, 580 680, 960 550 C 1220 460, 1360 600, 1520 540"
           fill="none"
           stroke={isDark ? "#a7f3d0" : "#059669"}
-          strokeOpacity={isDark ? "0.14" : "0.12"}
+          strokeOpacity={strokeOpacity}
           strokeWidth="1.25"
         />
       </svg>

@@ -12,6 +12,7 @@ import {
   Users,
 } from "lucide-react";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 
 const STATUS_META = [
   { key: "REQUESTED", label: "Requested", tone: "bg-amber-100 text-amber-800" },
@@ -91,59 +92,59 @@ export default function AdminOverviewPage() {
       value: stats?.totalPickups ?? 0,
       icon: Package,
       tone: "bg-slate-100 text-slate-700",
+      topBorder: "border-t-slate-400",
     },
     {
       label: "Active Workflow",
       value: stats?.activePickups ?? 0,
       icon: Activity,
       tone: "bg-indigo-100 text-indigo-700",
+      topBorder: "border-t-indigo-500",
     },
     {
       label: "Completed",
       value: stats?.completedPickups ?? 0,
       icon: CheckCircle2,
       tone: "bg-emerald-100 text-emerald-700",
+      topBorder: "border-t-emerald-500",
     },
     {
       label: "Total Paid Revenue",
       value: `$${Number(stats?.totalPaidRevenue || 0).toFixed(2)}`,
       icon: DollarSign,
       tone: "bg-teal-100 text-teal-700",
+      topBorder: "border-t-teal-500",
     },
     {
       label: "Total Users",
       value: stats?.totalUsers ?? 0,
       icon: Users,
       tone: "bg-sky-100 text-sky-700",
+      topBorder: "border-t-sky-500",
     },
   ];
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Admin Overview
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Platform-wide collection requests, verified Stripe revenue, and
-            active master data.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleRetry}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:border-emerald-200 hover:bg-brand-tint/50 hover:text-brand-forest disabled:opacity-60"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            aria-hidden="true"
-          />
-          <span>Refresh Stats</span>
-        </button>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Admin Console"
+        title="Admin Overview"
+        description="Platform-wide collection requests, verified Stripe revenue, and active master data."
+        actions={
+          <button
+            type="button"
+            onClick={handleRetry}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:border-emerald-200 hover:bg-brand-tint/50 hover:text-brand-forest disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>Refresh Stats</span>
+          </button>
+        }
+      />
 
       {error && (
         <div
@@ -170,7 +171,7 @@ export default function AdminOverviewPage() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-md"
+                  className={`rounded-2xl border border-slate-200/90 border-t-2 ${card.topBorder} bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Ban, Loader2, RefreshCw, Search, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import {
   formatPickupDate,
   getPaymentStatus,
@@ -197,30 +198,25 @@ export default function AdminPickupsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            All Pickup Requests
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Search by request number or customer, approve &amp; assign active
-            operators, reassign before collection, or reject with a reason.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            aria-hidden="true"
-          />
-          <span>Refresh</span>
-        </button>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Admin Console"
+        title="All Pickup Requests"
+        description="Search by request number or customer, approve & assign active operators, reassign before collection, or reject with a reason."
+        actions={
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>Refresh</span>
+          </button>
+        }
+      />
 
       {/* Search & 9-Status Filter */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -304,7 +300,7 @@ export default function AdminPickupsPage() {
               <caption id="admin-pickups-caption" className="sr-only">
                 All platform pickup requests
               </caption>
-              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              <thead className="sticky top-0 z-10 bg-emerald-50/40 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
                   <th
                     scope="col"
@@ -363,7 +359,7 @@ export default function AdminPickupsPage() {
                     pickup.finalFee !== null && pickup.finalFee !== undefined;
 
                   return (
-                    <tr key={pickup._id} className="hover:bg-slate-50/80">
+                    <tr key={pickup._id} className="transition-colors hover:bg-emerald-50/30">
                       <th
                         scope="row"
                         className="py-3.5 pr-2.5 pl-4 align-top font-semibold text-slate-900"

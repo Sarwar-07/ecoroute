@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import {
   formatPickupDate,
   getPaymentStatus,
@@ -311,68 +312,68 @@ export default function OperatorDashboardPage() {
       value: stats.total,
       icon: ClipboardCheck,
       tone: "bg-slate-100 text-slate-700",
+      topBorder: "border-t-slate-400",
     },
     {
       label: "Needs Schedule",
       value: stats.approved,
       icon: CalendarClock,
       tone: "bg-sky-100 text-sky-700",
+      topBorder: "border-t-sky-500",
     },
     {
       label: "Scheduled",
       value: stats.scheduled,
       icon: Truck,
       tone: "bg-indigo-100 text-indigo-700",
+      topBorder: "border-t-indigo-500",
     },
     {
       label: "Paid (Ready to Sort)",
       value: stats.paid,
       icon: Recycle,
       tone: "bg-teal-100 text-teal-700",
+      topBorder: "border-t-teal-500",
     },
     {
       label: "Completed",
       value: stats.completed,
       icon: CheckCircle2,
       tone: "bg-emerald-100 text-emerald-700",
+      topBorder: "border-t-emerald-500",
     },
   ];
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Assigned Collection Queue
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Schedule approved pickups, record actual collected weights, and
-            route paid requests to recycling sorting.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          <Link
-            href="/operator/recycling"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
-          >
-            <Recycle className="h-4 w-4" aria-hidden="true" />
-            <span>Recycling Queue ({stats.paid})</span>
-          </Link>
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            <span>Refresh</span>
-          </button>
-        </div>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Operator Portal"
+        title="Assigned Collection Queue"
+        description="Schedule approved pickups, record actual collected weights, and route paid requests to recycling sorting."
+        actions={
+          <>
+            <Link
+              href="/operator/recycling"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+            >
+              <Recycle className="h-4 w-4" aria-hidden="true" />
+              <span>Recycling Queue ({stats.paid})</span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
+            </button>
+          </>
+        }
+      />
 
       {error && (
         <div
@@ -399,7 +400,7 @@ export default function OperatorDashboardPage() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-md"
+                  className={`rounded-2xl border border-slate-200/90 border-t-2 ${card.topBorder} bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -472,7 +473,7 @@ export default function OperatorDashboardPage() {
               <caption id="operator-pickups-caption" className="sr-only">
                 Pickups assigned to operator
               </caption>
-              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+              <thead className="sticky top-0 z-10 bg-emerald-50/40 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
                   <th className="border-b border-slate-200 py-3 pr-2.5 pl-4">
                     Request &amp; Customer
@@ -506,7 +507,7 @@ export default function OperatorDashboardPage() {
                   const canCollect = status === "SCHEDULED";
 
                   return (
-                    <tr key={pickup._id} className="hover:bg-slate-50/80">
+                    <tr key={pickup._id} className="transition-colors hover:bg-emerald-50/30">
                       <th
                         scope="row"
                         className="py-3.5 pr-2.5 pl-4 align-top font-semibold text-slate-900"

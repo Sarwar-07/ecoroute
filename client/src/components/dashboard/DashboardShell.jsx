@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { signOut } from "@/lib/auth-client";
 import { getRoleLabel } from "@/lib/role-redirect";
 import UserAvatar from "@/components/shared/UserAvatar";
+import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
 
 function DashboardShellContent({
   portalLabel,
@@ -57,8 +58,8 @@ function DashboardShellContent({
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/90 backdrop-blur-md">
+    <div className="flex min-h-screen flex-col bg-[#f6fcf9] text-foreground">
+      <header className="sticky top-0 z-40 border-b border-emerald-950/10 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <div className="flex items-center gap-3">
             <button
@@ -71,7 +72,7 @@ function DashboardShellContent({
               aria-expanded={mobileOpen}
               aria-controls="portal-mobile-nav"
               aria-label={mobileOpen ? "Close portal menu" : "Open portal menu"}
-              className="inline-flex items-center justify-center rounded-xl border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-100 lg:hidden"
+              className="inline-flex items-center justify-center rounded-xl border border-emerald-950/10 bg-white p-2 text-slate-700 hover:bg-emerald-50/60 lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-5 w-5" aria-hidden="true" />
@@ -100,7 +101,7 @@ function DashboardShellContent({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-1.5 text-xs md:inline-flex">
+            <div className="hidden items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 py-1 pr-3 pl-1.5 text-xs md:inline-flex">
               <UserAvatar
                 user={user}
                 sizeClass="h-6 w-6"
@@ -137,7 +138,7 @@ function DashboardShellContent({
         {mobileOpen && (
           <div
             id="portal-mobile-nav"
-            className="border-t border-slate-200 bg-white px-4 py-3 shadow-lg lg:hidden"
+            className="border-t border-emerald-950/10 bg-white/95 px-4 py-3 shadow-lg backdrop-blur-md lg:hidden"
           >
             <nav aria-label={`${portalLabel} Mobile`}>
               <ul className="space-y-1">
@@ -150,13 +151,18 @@ function DashboardShellContent({
                         href={item.href}
                         aria-current={active ? "page" : undefined}
                         onClick={() => setOpenPathname(null)}
-                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-colors ${
+                        className={`flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm transition-all ${
                           active
-                            ? "border-l-4 border-brand-emerald bg-brand-tint font-semibold text-brand-forest"
-                            : "font-medium text-slate-700 hover:bg-slate-100"
+                            ? "border-l-4 border-brand-emerald bg-gradient-to-r from-emerald-50 via-emerald-50/80 to-teal-50/40 font-semibold text-brand-forest ring-1 ring-emerald-200/80"
+                            : "font-medium text-slate-700 hover:bg-emerald-50/50 hover:text-slate-900"
                         }`}
                       >
-                        <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                        <Icon
+                          className={`h-4 w-4 shrink-0 ${
+                            active ? "text-brand-emerald" : "text-slate-500"
+                          }`}
+                          aria-hidden="true"
+                        />
                         <span>{item.label}</span>
                       </Link>
                     </li>
@@ -166,7 +172,7 @@ function DashboardShellContent({
                   <Link
                     href="/"
                     onClick={() => setOpenPathname(null)}
-                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                    className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-emerald-50/50"
                   >
                     <ExternalLink className="h-4 w-4" aria-hidden="true" />
                     <span>Public Site</span>
@@ -178,12 +184,20 @@ function DashboardShellContent({
         )}
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-8 sm:px-6 lg:px-8">
+      <EcoSurfaceBackground
+        variant="light"
+        subtle
+        className="flex-1"
+        contentClassName="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-8 sm:px-6 lg:px-8"
+      >
         <aside className="hidden w-52 shrink-0 lg:block xl:w-56">
           <nav
             aria-label={portalLabel}
-            className="sticky top-24 rounded-2xl border border-slate-200/90 bg-white p-3 shadow-xs"
+            className="sticky top-24 rounded-2xl border border-emerald-950/10 bg-white/95 p-3 shadow-sm shadow-emerald-950/5 backdrop-blur-sm"
           >
+            <p className="px-3 pb-2 pt-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase">
+              Navigation
+            </p>
             <ul className="space-y-1">
               {navLinks.map((item) => {
                 const Icon = item.icon;
@@ -193,13 +207,20 @@ function DashboardShellContent({
                     <Link
                       href={item.href}
                       aria-current={active ? "page" : undefined}
-                      className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors ${
+                      className={`group flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-all ${
                         active
-                          ? "border-l-4 border-brand-emerald bg-brand-tint font-semibold text-brand-forest"
-                          : "font-medium text-slate-700 hover:bg-slate-100/80 hover:text-slate-900"
+                          ? "border-l-4 border-brand-emerald bg-gradient-to-r from-emerald-50 via-emerald-50/80 to-teal-50/40 font-semibold text-brand-forest shadow-2xs ring-1 ring-emerald-200/80"
+                          : "font-medium text-slate-700 hover:bg-emerald-50/50 hover:text-brand-forest"
                       }`}
                     >
-                      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      <Icon
+                        className={`h-4 w-4 shrink-0 transition-colors ${
+                          active
+                            ? "text-brand-emerald"
+                            : "text-slate-400 group-hover:text-brand-emerald"
+                        }`}
+                        aria-hidden="true"
+                      />
                       <span>{item.label}</span>
                     </Link>
                   </li>
@@ -210,7 +231,7 @@ function DashboardShellContent({
         </aside>
 
         <main className="min-w-0 flex-1">{children}</main>
-      </div>
+      </EcoSurfaceBackground>
     </div>
   );
 }

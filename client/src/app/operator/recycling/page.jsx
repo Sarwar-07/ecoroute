@@ -1,10 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import {
   AlertCircle,
-  ArrowLeft,
   CheckCircle2,
   Loader2,
   Recycle,
@@ -13,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 import {
   getPaymentStatus,
   getPickupStatus,
@@ -229,37 +228,27 @@ export default function OperatorRecyclingPage() {
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            href="/operator/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-forest hover:underline"
+      <DashboardPageHeader
+        eyebrow="Operator Portal"
+        title="Sorting & Recycling Workspace"
+        description="Process PAID collections by splitting actual weights into recyclable and non-recyclable streams at an active recycling center."
+        backHref="/operator/dashboard"
+        backLabel="Back to Assigned Pickups"
+        actions={
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Back to Assigned Pickups</span>
-          </Link>
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Sorting &amp; Recycling Workspace
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Process PAID collections by splitting actual weights into recyclable
-            and non-recyclable streams at an active recycling center.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            aria-hidden="true"
-          />
-          <span>Refresh</span>
-        </button>
-      </div>
+            <RefreshCw
+              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>Refresh</span>
+          </button>
+        }
+      />
 
       {error && (
         <div

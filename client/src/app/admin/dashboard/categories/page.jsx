@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import { resolveCategoryImageUrl } from "@/lib/category-images";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -314,26 +315,21 @@ export default function AdminCategoriesPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Waste Categories
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Single source of truth for public services, pricing per kg, and
-            pickup forms.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={openCreateForm}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>Add Category</span>
-        </button>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Admin Console"
+        title="Waste Categories"
+        description="Single source of truth for public services, pricing per kg, and pickup forms."
+        actions={
+          <button
+            type="button"
+            onClick={openCreateForm}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add Category</span>
+          </button>
+        }
+      />
 
       {formOpen && (
         <section className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
