@@ -162,7 +162,7 @@ export default function WasteCategoriesClient() {
   const user = session?.user;
   const ctaHref = user
     ? user.role === "customer"
-      ? "/dashboard/request-pickup"
+      ? "/dashboard/schedule"
       : getDashboardPathByRole(user.role)
     : "/register";
   const ctaLabel = user

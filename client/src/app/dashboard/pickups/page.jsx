@@ -1,0 +1,436 @@
+"use client";
+
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { CalendarPlus, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import apiFetch from "@/lib/api";
+import {
+  formatPickupDate,
+  PaymentBadge,
+  StatusBadge,
+} from "@/components/dashboard/PickupBadges";
+
+const FILTER_TABS = [
+  { key: "all", label: "All" },
+  { key: "pending", label: "Pending" },
+  { key: "active", label: "Active" },
+  { key: "completed", label: "Completed" },
+  { key: "cancelled", label: "Cancelled" },
+];
+
+export default function MyPickupsPage() {
+  const [pickups, setPickups] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [activeTab, setActiveTab] = useState("all");
+  const [cancelTarget, setCancelTarget] = useState(null);
+  const [cancelling, setCancelling] = useState(false);
+  const dialogRef = useRef(null);
+
+  const handleRetry = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      const data = await apiFetch("/api/pickups/my");
+      setPickups(Array.isArray(data?.pickups) ? data.pickups : []);
+    } catch (err) {
+      setError(err?.message || "Failed to load pickup history.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    let active = true;
+
+    apiFetch("/api/pickups/my")
+      .then((data) => {
+        if (active) {
+          setPickups(Array.isArray(data?.pickups) ? data.pickups : []);
+          setError("");
+        }
+      })
+      .catch((err) => {
+        if (active) {
+          setError(err?.message || "Failed to load pickup history.");
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoading(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Light-dismiss fallback for browsers lacking <dialog closedby="any">
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) {
+      return undefined;
+    }
+
+    const isOutside = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const handlePointerDown = (event) => {
+      pressedOutside = isOutside(event);
+    };
+    const handlePointerUp = (event) => {
+      if (pressedOutside && isOutside(event)) {
+        dialog.close();
+      }
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("pointerdown", handlePointerDown);
+    dialog.addEventListener("pointerup", handlePointerUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", handlePointerDown);
+      dialog.removeEventListener("pointerup", handlePointerUp);
+    };
+  }, []);
+
+  const tabCounts = useMemo(() => {
+    return {
+      all: pickups.length,
+      pending: pickups.filter((p) => p.status === "pending").length,
+      active: pickups.filter((p) =>
+        ["confirmed", "assigned", "in_progress"].includes(p.status)
+      ).length,
+      completed: pickups.filter((p) => p.status === "completed").length,
+      cancelled: pickups.filter((p) => p.status === "cancelled").length,
+    };
+  }, [pickups]);
+
+  const filteredPickups = useMemo(() => {
+    if (activeTab === "all") return pickups;
+    if (activeTab === "active") {
+      return pickups.filter((p) =>
+        ["confirmed", "assigned", "in_progress"].includes(p.status)
+      );
+    }
+    return pickups.filter((p) => p.status === activeTab);
+  }, [pickups, activeTab]);
+
+  const openCancelDialog = (pickup) => {
+    setCancelTarget(pickup);
+    const dialog = dialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  };
+
+  const closeCancelDialog = () => {
+    const dialog = dialogRef.current;
+    if (dialog?.open) {
+      dialog.close();
+    }
+    setCancelTarget(null);
+  };
+
+  const confirmCancel = async () => {
+    if (!cancelTarget) return;
+    try {
+      setCancelling(true);
+      const data = await apiFetch(`/api/pickups/${cancelTarget._id}/cancel`, {
+        method: "PATCH",
+      });
+
+      const updated = data?.pickup;
+      setPickups((prev) =>
+        prev.map((item) =>
+          item._id === cancelTarget._id
+            ? updated || { ...item, status: "cancelled" }
+            : item
+        )
+      );
+      toast.success("Pickup request cancelled.");
+      closeCancelDialog();
+    } catch (err) {
+      toast.error(err?.message || "Unable to cancel this pickup request.");
+    } finally {
+      setCancelling(false);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            My Pickups
+          </h1>
+          <p className="mt-1 text-sm text-slate-600">
+            Review every pickup request, payment state, and cancel eligible
+            pending requests.
+          </p>
+        </div>
+
+        <Link
+          href="/dashboard/schedule"
+          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
+        >
+          <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+          <span>New Pickup</span>
+        </Link>
+      </div>
+
+      {/* Filter Tabs */}
+      <div
+        role="tablist"
+        aria-label="Filter pickups by status"
+        className="flex flex-wrap gap-2"
+      >
+        {FILTER_TABS.map((tab) => {
+          const selected = activeTab === tab.key;
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              onClick={() => setActiveTab(tab.key)}
+              className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                selected
+                  ? "bg-emerald-600 text-white"
+                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+              }`}
+            >
+              <span>{tab.label}</span>
+              <span
+                className={`rounded-full px-1.5 py-0.5 text-[11px] ${
+                  selected
+                    ? "bg-emerald-700 text-white"
+                    : "bg-slate-100 text-slate-600"
+                }`}
+              >
+                {tabCounts[tab.key]}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      {error && (
+        <div
+          role="alert"
+          className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-4"
+        >
+          <p className="text-sm font-medium text-red-800">{error}</p>
+          <button
+            type="button"
+            onClick={handleRetry}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-red-700 px-3.5 py-2 text-xs font-semibold text-white hover:bg-red-800"
+          >
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Retry</span>
+          </button>
+        </div>
+      )}
+
+      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
+        {loading ? (
+          <div className="space-y-3 p-6">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className="h-14 animate-pulse rounded-xl bg-slate-100"
+              />
+            ))}
+          </div>
+        ) : filteredPickups.length === 0 ? (
+          <div className="p-10 text-center">
+            <p className="text-base font-semibold text-slate-900">
+              No pickup requests in this view
+            </p>
+            <p className="mt-1 text-sm text-slate-600">
+              Try another status tab or schedule a new pickup.
+            </p>
+          </div>
+        ) : (
+          <div
+            tabIndex={0}
+            role="region"
+            aria-labelledby="my-pickups-caption"
+            className="max-h-[540px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+          >
+            <table className="w-full min-w-[780px] border-separate border-spacing-0 text-left text-sm">
+              <caption id="my-pickups-caption" className="sr-only">
+                Customer pickup request history
+              </caption>
+              <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
+                <tr>
+                  <th
+                    scope="col"
+                    className="border-b border-slate-200 px-6 py-3.5"
+                  >
+                    Category
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-slate-200 px-4 py-3.5"
+                  >
+                    Area &amp; Address
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-slate-200 px-4 py-3.5"
+                  >
+                    Schedule
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-slate-200 px-4 py-3.5"
+                  >
+                    Weight &amp; Est. Fee
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-slate-200 px-4 py-3.5"
+                  >
+                    Status
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-slate-200 px-4 py-3.5"
+                  >
+                    Payment
+                  </th>
+                  <th
+                    scope="col"
+                    className="border-b border-slate-200 px-6 py-3.5 text-right"
+                  >
+                    Actions
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {filteredPickups.map((pickup) => {
+                  const canCancel =
+                    pickup.status === "pending" &&
+                    pickup.paymentStatus !== "paid";
+                  return (
+                    <tr key={pickup._id} className="hover:bg-slate-50/80">
+                      <th
+                        scope="row"
+                        className="px-6 py-4 font-semibold whitespace-nowrap text-slate-900"
+                      >
+                        {pickup.categoryId?.name || pickup.categoryName || "—"}
+                      </th>
+                      <td className="px-4 py-4 text-slate-600">
+                        <p className="font-medium text-slate-800">
+                          {pickup.areaId?.name || "—"}
+                        </p>
+                        <p className="max-w-[220px] truncate text-xs text-slate-500">
+                          {pickup.address}
+                        </p>
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap text-slate-600">
+                        <p>{formatPickupDate(pickup.pickupDate)}</p>
+                        <p className="text-xs text-slate-500">
+                          {pickup.timeSlot}
+                        </p>
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap text-slate-700">
+                        <p>{Number(pickup.estimatedWeightKg || 0).toFixed(1)} kg</p>
+                        <p className="text-xs font-semibold text-slate-900">
+                          ${Number(pickup.estimatedAmount || 0).toFixed(2)}
+                        </p>
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <StatusBadge status={pickup.status} />
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <PaymentBadge paymentStatus={pickup.paymentStatus} />
+                      </td>
+                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                        {canCancel ? (
+                          <button
+                            type="button"
+                            onClick={() => openCancelDialog(pickup)}
+                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
+                          >
+                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Cancel</span>
+                          </button>
+                        ) : (
+                          <span className="text-xs text-slate-400">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </div>
+
+      {/* Native Cancel Confirmation Dialog */}
+      <dialog
+        ref={dialogRef}
+        closedby="any"
+        aria-labelledby="cancel-pickup-title"
+        onClose={() => setCancelTarget(null)}
+        className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl"
+      >
+        {cancelTarget && (
+          <div className="space-y-4">
+            <h1
+              id="cancel-pickup-title"
+              className="text-xl font-bold text-slate-900"
+            >
+              Cancel this pickup request?
+            </h1>
+            <p className="text-sm leading-6 text-slate-600">
+              Your pending{" "}
+              <span className="font-semibold text-slate-800">
+                {cancelTarget.categoryId?.name || cancelTarget.categoryName}
+              </span>{" "}
+              pickup scheduled for{" "}
+              <span className="font-semibold text-slate-800">
+                {formatPickupDate(cancelTarget.pickupDate)}
+              </span>{" "}
+              will be marked as cancelled.
+            </p>
+            <div className="flex items-center justify-end gap-3 pt-2">
+              <button
+                type="button"
+                autoFocus
+                onClick={closeCancelDialog}
+                disabled={cancelling}
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              >
+                Keep Pickup
+              </button>
+              <button
+                type="button"
+                onClick={confirmCancel}
+                disabled={cancelling}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-60"
+              >
+                {cancelling && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                <span>{cancelling ? "Cancelling..." : "Cancel Pickup"}</span>
+              </button>
+            </div>
+          </div>
+        )}
+      </dialog>
+    </div>
+  );
+}

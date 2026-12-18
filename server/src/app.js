@@ -7,6 +7,7 @@ import uploadRoutes from "./modules/uploads/upload.route.js";
 import categoryRoutes from "./modules/categories/category.route.js";
 import areaRoutes from "./modules/areas/area.route.js";
 import recyclingCenterRoutes from "./modules/recyclingCenters/recyclingCenter.route.js";
+import pickupRoutes from "./modules/pickups/pickup.route.js";
 
 const app = express();
 
@@ -48,6 +49,7 @@ app.use("/api/uploads", uploadRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/areas", areaRoutes);
 app.use("/api/recycling-centers", recyclingCenterRoutes);
+app.use("/api/pickups", pickupRoutes);
 
 // 404 Not Found handler
 app.use((req, res) => {
