@@ -180,7 +180,7 @@ export async function createCheckoutSession({ pickupId, user }) {
   const stripeClient = getStripe();
   const session = await stripeClient.checkout.sessions.create({
     mode: "payment",
-    payment_method_types: ["card"],
+    allowed_payment_method_types: ["card"],
     customer_email: user.email,
     line_items: [
       {
