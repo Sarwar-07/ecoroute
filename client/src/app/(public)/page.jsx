@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -6,10 +5,12 @@ import {
   CalendarClock,
   CheckCircle2,
   CreditCard,
+  Leaf,
   MapPin,
   Recycle,
   Scale,
   ShieldCheck,
+  Sparkles,
   Truck,
 } from "lucide-react";
 
@@ -94,57 +95,24 @@ export default function HomePage() {
   return (
     <div className="bg-background">
       {/* Hero Section */}
-      <section className="relative overflow-hidden bg-[linear-gradient(135deg,#06231a_0%,#0b3326_52%,#051c14_100%)] text-white">
-        {/* Soft radial emerald glows */}
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-slate-50">
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -top-28 -left-20 h-96 w-96 rounded-full bg-[#10b981]/15 blur-3xl"
+          className="pointer-events-none absolute -top-28 right-0 h-80 w-80 rounded-full bg-brand-mint/15 blur-3xl"
         />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute right-0 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#34d399]/10 blur-3xl"
-        />
-
-        {/* Subtle organic / route SVG line pattern */}
-        <svg
-          aria-hidden="true"
-          viewBox="0 0 1440 680"
-          preserveAspectRatio="none"
-          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.08]"
-        >
-          <path
-            d="M-60 540 C 240 340, 560 610, 920 350 C 1180 160, 1340 260, 1500 110"
-            fill="none"
-            stroke="#34d399"
-            strokeWidth="1.75"
-          />
-          <path
-            d="M-40 180 C 310 350, 680 70, 1040 290 C 1250 420, 1380 310, 1500 360"
-            fill="none"
-            stroke="#34d399"
-            strokeDasharray="6 10"
-            strokeWidth="1.25"
-          />
-          <circle cx="920" cy="350" r="5" fill="#34d399" />
-          <circle cx="310" cy="245" r="4" fill="#34d399" />
-        </svg>
-
-        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:gap-10 lg:px-8 lg:py-24">
-          <div className="lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/25 bg-emerald-950/60 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-[#34d399] uppercase backdrop-blur-xs">
-              <span
-                aria-hidden="true"
-                className="h-2 w-2 rounded-full bg-[#34d399] shadow-[0_0_8px_#34d399]"
-              />
-              <span>Smart Waste Collection &amp; Recycling</span>
+        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
+          <div className="lg:col-span-7">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
+              <Sparkles className="h-3.5 w-3.5 text-brand-emerald" aria-hidden="true" />
+              Smart Waste Collection &amp; Recycling
             </span>
 
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.35rem] lg:leading-[1.1]">
+            <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
               Cleaner neighborhoods through{" "}
-              <span className="text-[#34d399]">verified recycling</span>
+              <span className="text-brand-emerald">verified recycling</span>
             </h1>
 
-            <p className="mt-5 max-w-xl text-base leading-7 text-emerald-100/75 sm:text-lg sm:leading-8">
+            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
               Schedule doorstep waste pickups, pay transparently by verified
               actual weight, and track every kilogram routed to certified
               recycling centers.
@@ -153,92 +121,126 @@ export default function HomePage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-full bg-[#10b981] px-6 py-3.5 text-sm font-bold text-[#04150f] shadow-lg shadow-emerald-950/40 transition-all hover:bg-[#34d399] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#34d399]"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
               >
                 <span>Schedule Pickup</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/waste-categories"
-                className="inline-flex items-center gap-2 rounded-full border border-emerald-200/30 bg-white/5 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-xs transition-colors hover:border-[#34d399]/60 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#34d399]"
+                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-emerald-300 hover:bg-brand-tint/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
               >
                 <span>Explore Categories</span>
               </Link>
             </div>
 
-            <div className="mt-10 grid grid-cols-3 gap-4 border-t border-emerald-500/15 pt-7 sm:gap-6">
+            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200/80 pt-7 sm:grid-cols-3">
               <div>
-                <p className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                  6+ Streams
+                <p className="text-sm font-bold text-slate-900">
+                  Locked Per-Kg Rates
                 </p>
-                <p className="mt-0.5 text-xs text-emerald-100/70">
-                  Waste Categories
+                <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                  Snapshotted at request creation
                 </p>
               </div>
               <div>
-                <p className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                  100%
+                <p className="text-sm font-bold text-slate-900">
+                  Field-Verified Weights
                 </p>
-                <p className="mt-0.5 text-xs text-emerald-100/70">
-                  Weight-Verified
+                <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                  Recorded by assigned operators
                 </p>
               </div>
               <div>
-                <p className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                  9-Stage
+                <p className="text-sm font-bold text-slate-900">
+                  Certified Sorting
                 </p>
-                <p className="mt-0.5 text-xs text-emerald-100/70">
-                  Live Tracking
+                <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                  Recyclable splits logged per center
                 </p>
               </div>
             </div>
           </div>
 
-          <div className="lg:col-span-6">
-            <div className="relative rounded-3xl border border-emerald-400/25 bg-[#082a20]/90 p-2.5 shadow-2xl shadow-black/40 ring-1 ring-emerald-300/10">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#051c14]">
-                <Image
-                  src="/hero-eco.png"
-                  alt="Sorted emerald glass bottles, bundled kraft paper, aluminum canisters, and indoor greenery inside an EcoRoute recycling collection studio"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 50vw"
-                  className="object-cover"
-                />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#051c14]/75 via-[#051c14]/15 to-transparent"
-                />
-
-                <span className="absolute top-3.5 right-3.5 rounded-full border border-emerald-300/25 bg-[#06231a]/80 px-3 py-1 text-xs font-semibold text-[#34d399] backdrop-blur-md">
-                  Certified Eco Sorting
-                </span>
-
-                <div className="absolute right-3.5 bottom-3.5 left-3.5 rounded-2xl border border-emerald-300/25 bg-[#06231a]/85 p-3.5 text-white shadow-xl backdrop-blur-md sm:right-auto sm:max-w-sm sm:p-4">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-start gap-2.5">
-                      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#10b981]/20 text-[#34d399] ring-1 ring-[#34d399]/30">
-                        <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                      </span>
-                      <div>
-                        <p className="text-sm font-bold text-white">
-                          Verified Eco Impact
-                        </p>
-                        <p className="mt-0.5 text-xs leading-5 text-emerald-100/75">
-                          Actual collected weights &amp; center recovery splits
-                          logged per pickup.
-                        </p>
-                      </div>
-                    </div>
-                    <Link
-                      href="/services"
-                      className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#10b981] px-3 py-1.5 text-xs font-bold text-[#04150f] transition-colors hover:bg-[#34d399]"
-                    >
-                      <span>Areas</span>
-                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                    </Link>
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-emerald-950/5 sm:p-7">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand-forest">
+                    <Leaf className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      End-to-End Traceability
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      9-stage accountable workflow
+                    </p>
                   </div>
                 </div>
+                <span className="rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-forest">
+                  Live Status
+                </span>
+              </div>
+
+              <ol className="mt-5 space-y-3.5">
+                {[
+                  {
+                    stage: "Requested & Approved",
+                    detail: "Admin verifies area & assigns an active operator",
+                    badge: "Step 1–2",
+                  },
+                  {
+                    stage: "Scheduled & Collected",
+                    detail: "Actual waste weight logged at your doorstep",
+                    badge: "Step 3–4",
+                  },
+                  {
+                    stage: "Verified Stripe Checkout",
+                    detail: "Final fee computed strictly from actual weight",
+                    badge: "Step 5–6",
+                  },
+                  {
+                    stage: "Sorted & Completed",
+                    detail: "Recyclable vs. non-recyclable split finalized",
+                    badge: "Step 7–8",
+                  },
+                ].map((item) => (
+                  <li
+                    key={item.stage}
+                    className="flex items-start justify-between gap-3 rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-slate-900">
+                        {item.stage}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                        {item.detail}
+                      </p>
+                    </div>
+                    <span className="shrink-0 rounded-lg bg-white px-2.5 py-1 text-[11px] font-semibold text-brand-forest ring-1 ring-slate-200">
+                      {item.badge}
+                    </span>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-5 flex items-center justify-between rounded-2xl bg-brand-forest px-4 py-3.5 text-white">
+                <div>
+                  <p className="text-xs font-medium text-emerald-100">
+                    Ready to route recyclables?
+                  </p>
+                  <p className="text-sm font-bold">
+                    Check live service areas &amp; centers
+                  </p>
+                </div>
+                <Link
+                  href="/services"
+                  className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white px-3.5 py-2 text-xs font-semibold text-brand-forest transition-colors hover:bg-emerald-50"
+                >
+                  <span>Coverage</span>
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </Link>
               </div>
             </div>
           </div>
