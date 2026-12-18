@@ -22,7 +22,7 @@ const COMPANY_LEGAL_LINKS = [
 export default function Footer() {
   return (
     <footer className="border-t border-emerald-200/10 text-emerald-50/80">
-      <EcoSurfaceBackground variant="dark">
+      <EcoSurfaceBackground variant="dark" subtle>
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-12">
             {/* Brand & Mission */}
