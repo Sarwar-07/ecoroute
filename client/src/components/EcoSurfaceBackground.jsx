@@ -11,18 +11,18 @@ export default function EcoSurfaceBackground({
 }) {
   const isDark = variant === "dark";
   const imageClass = isDark
-    ? "opacity-[0.22] blur-[2px]"
+    ? "opacity-[0.14] blur-[3px]"
     : subtle
       ? "opacity-[0.16] blur-[3px]"
       : "opacity-[0.34] blur-[2px]";
   const lightWashClass = subtle
     ? "bg-gradient-to-b from-[#f6fcf9]/82 via-[#eff8f3]/78 to-[#f8fcfb]/86"
     : "bg-gradient-to-b from-[#f4fbf7]/68 via-[#ebf6f0]/58 to-[#f7fbf9]/70";
-  const strokeOpacity = isDark ? "0.14" : subtle ? "0.08" : "0.12";
+  const strokeOpacity = isDark ? "0.08" : subtle ? "0.08" : "0.12";
 
   return (
     <div
-      className={`relative w-full overflow-hidden ${isDark ? "bg-[#053f30]" : ""} ${className}`}
+      className={`relative w-full overflow-hidden ${isDark ? "bg-[#031a14]" : ""} ${className}`}
     >
       {/* Layer 1: Optional subtle blurred & faded ambient botanical image */}
       {showImage && bgImage && (
@@ -46,15 +46,11 @@ export default function EcoSurfaceBackground({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#065f46]/84 via-[#064e3b]/80 to-[#053f30]/88"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#063326]/92 via-[#04241c]/90 to-[#031a14]/95"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-[#34d399]/14 blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 -left-16 h-64 w-64 rounded-full bg-[#a7f3d0]/12 blur-3xl"
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.14),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.08),transparent_50%)]"
           />
         </>
       ) : (

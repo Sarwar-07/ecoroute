@@ -125,47 +125,45 @@ export default function ServicesClient() {
   return (
     <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero Band */}
-      <section className="relative overflow-hidden border-b border-emerald-900/5 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.08),transparent_50%),linear-gradient(180deg,#ffffff_0%,#fbfffd_68%,#f4fbf7_100%)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-brand-mint/15 blur-3xl"
-        />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-            <div className="max-w-3xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
-                <MapPin className="h-3.5 w-3.5 text-brand-emerald" aria-hidden="true" />
-                Services &amp; Coverage
-              </span>
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                Pickup Services, Areas &amp;{" "}
-                <span className="text-emerald-600">Recycling Centers</span>
-              </h1>
-              <p className="mt-3 text-base leading-7 text-slate-600">
-                Every collection service reads live from EcoRoute&apos;s active
-                waste categories, covered pickup zones, and verified recycling
-                facilities.
-              </p>
-            </div>
+      <section className="border-b border-emerald-200/10">
+        <EcoSurfaceBackground variant="dark">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+            <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-3xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-200 uppercase">
+                  <MapPin className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  Services &amp; Coverage
+                </span>
+                <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  Pickup Services, Areas &amp;{" "}
+                  <span className="text-emerald-300">Recycling Centers</span>
+                </h1>
+                <p className="mt-3 text-base leading-7 text-emerald-50/75">
+                  Every collection service reads live from EcoRoute&apos;s active
+                  waste categories, covered pickup zones, and verified recycling
+                  facilities.
+                </p>
+              </div>
 
-            <div className="flex flex-wrap gap-2.5">
-              <a
-                href="#service-areas"
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-emerald-300 hover:bg-brand-tint/50"
-              >
-                <MapPin className="h-4 w-4 text-brand-emerald" aria-hidden="true" />
-                <span>Service Areas</span>
-              </a>
-              <a
-                href="#recycling-centers"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
-              >
-                <Building2 className="h-4 w-4" aria-hidden="true" />
-                <span>Recycling Centers</span>
-              </a>
+              <div className="flex flex-wrap gap-2.5">
+                <a
+                  href="#service-areas"
+                  className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/10 px-4 py-2.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15"
+                >
+                  <MapPin className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                  <span>Service Areas</span>
+                </a>
+                <a
+                  href="#recycling-centers"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-brand-mint"
+                >
+                  <Building2 className="h-4 w-4" aria-hidden="true" />
+                  <span>Recycling Centers</span>
+                </a>
+              </div>
             </div>
           </div>
-        </div>
+        </EcoSurfaceBackground>
       </section>
 
       <EcoSurfaceBackground>

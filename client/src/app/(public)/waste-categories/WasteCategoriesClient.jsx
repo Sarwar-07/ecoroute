@@ -193,50 +193,48 @@ export default function WasteCategoriesClient() {
   return (
     <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero Band */}
-      <section className="relative overflow-hidden border-b border-emerald-900/5 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.08),transparent_50%),linear-gradient(180deg,#ffffff_0%,#fbfffd_68%,#f4fbf7_100%)]">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-brand-mint/15 blur-3xl"
-        />
-        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
-                <Recycle className="h-3.5 w-3.5 text-brand-emerald" aria-hidden="true" />
-                Live Waste Catalog
-              </span>
-              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                Supported{" "}
-                <span className="text-emerald-600">Waste Categories</span>
-              </h1>
-              <p className="mt-3 text-base leading-7 text-slate-600">
-                Transparent per-kilogram pricing managed directly by EcoRoute.
-                Rates are snapshotted at request creation and applied to
-                verified collected weights.
-              </p>
-            </div>
+      <section className="border-b border-emerald-200/10">
+        <EcoSurfaceBackground variant="dark">
+          <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div className="max-w-2xl">
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-200 uppercase">
+                  <Recycle className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                  Live Waste Catalog
+                </span>
+                <h1 className="mt-4 text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-5xl">
+                  Supported{" "}
+                  <span className="text-emerald-300">Waste Categories</span>
+                </h1>
+                <p className="mt-3 text-base leading-7 text-emerald-50/75">
+                  Transparent per-kilogram pricing managed directly by EcoRoute.
+                  Rates are snapshotted at request creation and applied to
+                  verified collected weights.
+                </p>
+              </div>
 
-            <div className="w-full md:w-80">
-              <label htmlFor="category-search" className="sr-only">
-                Search waste categories
-              </label>
-              <div className="relative">
-                <Search
-                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-                  aria-hidden="true"
-                />
-                <input
-                  id="category-search"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Filter by category or item..."
-                  className="block w-full rounded-xl border border-slate-300 bg-white py-3 pr-4 pl-10 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
-                />
+              <div className="w-full md:w-80">
+                <label htmlFor="category-search" className="sr-only">
+                  Search waste categories
+                </label>
+                <div className="relative">
+                  <Search
+                    className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="category-search"
+                    type="search"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Filter by category or item..."
+                    className="block w-full rounded-xl border border-white/20 bg-white py-3 pr-4 pl-10 text-sm text-slate-900 shadow-lg shadow-black/20 placeholder:text-slate-400 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/30 focus:outline-none"
+                  />
+                </div>
               </div>
             </div>
           </div>
-        </div>
+        </EcoSurfaceBackground>
       </section>
 
       <EcoSurfaceBackground>

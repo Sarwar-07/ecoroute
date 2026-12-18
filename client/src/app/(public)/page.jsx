@@ -96,75 +96,72 @@ export default function HomePage() {
   return (
     <div className="w-full overflow-x-clip bg-background">
       {/* Hero Section */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-slate-50">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -top-28 right-0 h-80 w-80 rounded-full bg-brand-mint/15 blur-3xl"
-        />
-        <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
-          <div className="lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-white px-3.5 py-1.5 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
-              <Sparkles className="h-3.5 w-3.5 text-brand-emerald" aria-hidden="true" />
-              Smart Waste Collection &amp; Recycling
-            </span>
+      <section className="border-b border-emerald-200/10">
+        <EcoSurfaceBackground variant="dark">
+          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
+            <div className="lg:col-span-7">
+              <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-200 uppercase">
+                <Sparkles className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
+                Smart Waste Collection &amp; Recycling
+              </span>
 
-            <h1 className="mt-6 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
-              Cleaner neighborhoods through{" "}
-              <span className="text-brand-emerald">verified recycling</span>
-            </h1>
+              <h1 className="mt-6 text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[3.25rem] lg:leading-[1.12]">
+                Cleaner neighborhoods through{" "}
+                <span className="text-emerald-300">verified recycling</span>
+              </h1>
 
-            <p className="mt-5 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg sm:leading-8">
-              Schedule doorstep waste pickups, pay transparently by verified
-              actual weight, and track every kilogram routed to certified
-              recycling centers.
-            </p>
+              <p className="mt-5 max-w-2xl text-base leading-7 text-emerald-50/75 sm:text-lg sm:leading-8">
+                Schedule doorstep waste pickups, pay transparently by verified
+                actual weight, and track every kilogram routed to certified
+                recycling centers.
+              </p>
 
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-all hover:bg-brand-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
-              >
-                <span>Schedule Pickup</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/waste-categories"
-                className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 py-3.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-emerald-300 hover:bg-brand-tint/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
-              >
-                <span>Explore Categories</span>
-              </Link>
-            </div>
-
-            <div className="mt-10 grid grid-cols-1 gap-4 border-t border-slate-200/80 pt-7 sm:grid-cols-3">
-              <div>
-                <p className="text-sm font-bold text-slate-900">
-                  Locked Per-Kg Rates
-                </p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-600">
-                  Snapshotted at request creation
-                </p>
+              <div className="mt-8 flex flex-wrap items-center gap-3.5">
+                <Link
+                  href="/register"
+                  className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-6 py-3.5 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-all hover:bg-brand-mint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+                >
+                  <span>Schedule Pickup</span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  href="/waste-categories"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+                >
+                  <span>Explore Categories</span>
+                </Link>
               </div>
-              <div>
-                <p className="text-sm font-bold text-slate-900">
-                  Field-Verified Weights
-                </p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-600">
-                  Recorded by assigned operators
-                </p>
-              </div>
-              <div>
-                <p className="text-sm font-bold text-slate-900">
-                  Certified Sorting
-                </p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-600">
-                  Recyclable splits logged per center
-                </p>
+
+              <div className="mt-10 grid grid-cols-1 gap-4 border-t border-emerald-200/15 pt-7 sm:grid-cols-3">
+                <div>
+                  <p className="text-sm font-bold text-white">
+                    Locked Per-Kg Rates
+                  </p>
+                  <p className="mt-0.5 text-xs leading-5 text-emerald-100/70">
+                    Snapshotted at request creation
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-white">
+                    Field-Verified Weights
+                  </p>
+                  <p className="mt-0.5 text-xs leading-5 text-emerald-100/70">
+                    Recorded by assigned operators
+                  </p>
+                </div>
+                <div>
+                  <p className="text-sm font-bold text-white">
+                    Certified Sorting
+                  </p>
+                  <p className="mt-0.5 text-xs leading-5 text-emerald-100/70">
+                    Recyclable splits logged per center
+                  </p>
+                </div>
               </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-5">
-            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-emerald-950/5 sm:p-7">
+            <div className="lg:col-span-5">
+              <div className="rounded-3xl border border-white/15 bg-white p-6 shadow-2xl shadow-black/30 sm:p-7">
               <div className="flex items-center justify-between border-b border-slate-100 pb-4">
                 <div className="flex items-center gap-2.5">
                   <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand-forest">
@@ -243,9 +240,10 @@ export default function HomePage() {
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </Link>
               </div>
+              </div>
             </div>
           </div>
-        </div>
+        </EcoSurfaceBackground>
       </section>
 
       <EcoSurfaceBackground>
@@ -422,34 +420,36 @@ export default function HomePage() {
 
       {/* Bottom Forest CTA Banner */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8 lg:pb-24">
-        <div className="relative overflow-hidden rounded-3xl bg-brand-forest px-6 py-12 text-white shadow-lg sm:px-12 sm:py-14">
-          <div className="relative z-10 flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
-            <div className="max-w-2xl">
-              <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
-                Ready to schedule a verified doorstep pickup?
-              </h2>
-              <p className="mt-2 text-sm leading-6 text-emerald-100 sm:text-base">
-                Create your customer account in under a minute, check live
-                category rates, and follow every collection through completion.
-              </p>
-            </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-forest shadow-xs transition-colors hover:bg-emerald-50"
-              >
-                <span>Schedule Pickup</span>
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link
-                href="/waste-categories"
-                className="inline-flex items-center gap-2 rounded-xl border border-emerald-400/50 bg-brand-emerald/30 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-emerald/50"
-              >
-                <span>Explore Categories</span>
-              </Link>
-            </div>
+        <EcoSurfaceBackground
+          variant="dark"
+          className="rounded-3xl border border-emerald-200/15 shadow-xl"
+          contentClassName="flex flex-col items-start justify-between gap-6 px-6 py-12 text-white sm:px-12 sm:py-14 lg:flex-row lg:items-center"
+        >
+          <div className="max-w-2xl">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">
+              Ready to schedule a verified doorstep pickup?
+            </h2>
+            <p className="mt-2 text-sm leading-6 text-emerald-50/75 sm:text-base">
+              Create your customer account in under a minute, check live
+              category rates, and follow every collection through completion.
+            </p>
           </div>
-        </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/register"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-semibold text-brand-forest shadow-xs transition-colors hover:bg-emerald-50"
+            >
+              <span>Schedule Pickup</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              href="/waste-categories"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/15"
+            >
+              <span>Explore Categories</span>
+            </Link>
+          </div>
+        </EcoSurfaceBackground>
       </section>
       </EcoSurfaceBackground>
     </div>
