@@ -14,9 +14,22 @@ import {
 import apiFetch from "@/lib/api";
 import {
   formatPickupDate,
+  getPaymentStatus,
+  getPickupCategoryLabel,
+  getPickupEstimatedWeight,
+  getPickupStatus,
   PaymentBadge,
   StatusBadge,
 } from "@/components/dashboard/PickupBadges";
+
+const ACTIVE_STATUSES = new Set([
+  "REQUESTED",
+  "APPROVED",
+  "SCHEDULED",
+  "COLLECTED",
+  "AWAITING_PAYMENT",
+  "PAID",
+]);
 
 export default function CustomerDashboardPage() {
   const [pickups, setPickups] = useState([]);
@@ -64,13 +77,20 @@ export default function CustomerDashboardPage() {
 
   const stats = useMemo(() => {
     const total = pickups.length;
-    const pending = pickups.filter((p) => p.status === "pending").length;
-    const completed = pickups.filter((p) => p.status === "completed").length;
+    const activeCount = pickups.filter((p) =>
+      ACTIVE_STATUSES.has(getPickupStatus(p))
+    ).length;
+    const completed = pickups.filter(
+      (p) => getPickupStatus(p) === "COMPLETED"
+    ).length;
     const totalSpent = pickups
-      .filter((p) => p.paymentStatus === "paid")
-      .reduce((sum, p) => sum + Number(p.estimatedAmount || 0), 0);
+      .filter((p) => getPaymentStatus(p) === "PAID")
+      .reduce(
+        (sum, p) => sum + Number(p.finalFee ?? p.estimatedAmount ?? 0),
+        0
+      );
 
-    return { total, pending, completed, totalSpent };
+    return { total, activeCount, completed, totalSpent };
   }, [pickups]);
 
   const recentPickups = useMemo(() => pickups.slice(0, 5), [pickups]);
@@ -83,8 +103,8 @@ export default function CustomerDashboardPage() {
       accent: "bg-slate-100 text-slate-700",
     },
     {
-      label: "Pending",
-      value: stats.pending,
+      label: "Active / In Progress",
+      value: stats.activeCount,
       icon: Clock,
       accent: "bg-amber-100 text-amber-700",
     },
@@ -110,8 +130,8 @@ export default function CustomerDashboardPage() {
             Customer Dashboard
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Track your scheduled waste collections, pending pickups, and payment
-            status.
+            Track your pickup requests, verified weights, invoices, and
+            recycling outcomes.
           </p>
         </div>
 
@@ -231,7 +251,7 @@ export default function CustomerDashboardPage() {
             aria-labelledby="recent-pickups-caption"
             className="max-h-[420px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[640px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left text-sm">
               <caption id="recent-pickups-caption" className="sr-only">
                 Recent customer pickup requests
               </caption>
@@ -241,31 +261,25 @@ export default function CustomerDashboardPage() {
                     scope="col"
                     className="border-b border-slate-200 px-6 py-3.5"
                   >
-                    Category
+                    Request #
                   </th>
                   <th
                     scope="col"
                     className="border-b border-slate-200 px-4 py-3.5"
                   >
-                    Area
+                    Categories
                   </th>
                   <th
                     scope="col"
                     className="border-b border-slate-200 px-4 py-3.5"
                   >
-                    Pickup Date
+                    Area &amp; Date
                   </th>
                   <th
                     scope="col"
                     className="border-b border-slate-200 px-4 py-3.5"
                   >
-                    Est. Weight
-                  </th>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
-                  >
-                    Est. Amount
+                    Weight &amp; Fee
                   </th>
                   <th
                     scope="col"
@@ -282,34 +296,57 @@ export default function CustomerDashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
-                {recentPickups.map((pickup) => (
-                  <tr key={pickup._id} className="hover:bg-slate-50/80">
-                    <th
-                      scope="row"
-                      className="px-6 py-4 font-semibold whitespace-nowrap text-slate-900"
-                    >
-                      {pickup.categoryId?.name || pickup.categoryName || "—"}
-                    </th>
-                    <td className="px-4 py-4 whitespace-nowrap text-slate-600">
-                      {pickup.areaId?.name || "—"}
-                    </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-slate-600">
-                      {formatPickupDate(pickup.pickupDate)}
-                    </td>
-                    <td className="px-4 py-4 whitespace-nowrap text-slate-700">
-                      {Number(pickup.estimatedWeightKg || 0).toFixed(1)} kg
-                    </td>
-                    <td className="px-4 py-4 font-medium whitespace-nowrap text-slate-900">
-                      ${Number(pickup.estimatedAmount || 0).toFixed(2)}
-                    </td>
-                    <td className="px-4 py-4 whitespace-nowrap">
-                      <StatusBadge status={pickup.status} />
-                    </td>
-                    <td className="px-6 py-4 whitespace-nowrap">
-                      <PaymentBadge paymentStatus={pickup.paymentStatus} />
-                    </td>
-                  </tr>
-                ))}
+                {recentPickups.map((pickup) => {
+                  const status = getPickupStatus(pickup);
+                  const payment = getPaymentStatus(pickup);
+                  const hasFinalFee =
+                    pickup.finalFee !== null && pickup.finalFee !== undefined;
+
+                  return (
+                    <tr key={pickup._id} className="hover:bg-slate-50/80">
+                      <th
+                        scope="row"
+                        className="px-6 py-4 font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
+                      >
+                        <Link
+                          href={`/dashboard/requests/${pickup._id}`}
+                          className="hover:underline"
+                        >
+                          {pickup.requestNumber || pickup._id.slice(-8)}
+                        </Link>
+                      </th>
+                      <td className="px-4 py-4 font-medium text-slate-900">
+                        {getPickupCategoryLabel(pickup)}
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap text-slate-600">
+                        <p className="font-medium text-slate-800">
+                          {pickup.areaId?.name || "—"}
+                        </p>
+                        <p className="text-xs text-slate-500">
+                          {formatPickupDate(
+                            pickup.scheduledDate || pickup.pickupDate
+                          )}
+                        </p>
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap text-slate-700">
+                        <p>
+                          Est. {getPickupEstimatedWeight(pickup).toFixed(1)} kg
+                        </p>
+                        <p className="text-xs font-semibold text-slate-900">
+                          {hasFinalFee
+                            ? `Final: $${Number(pickup.finalFee).toFixed(2)}`
+                            : `Est: $${Number(pickup.estimatedAmount || 0).toFixed(2)}`}
+                        </p>
+                      </td>
+                      <td className="px-4 py-4 whitespace-nowrap">
+                        <StatusBadge status={status} />
+                      </td>
+                      <td className="px-6 py-4 whitespace-nowrap">
+                        <PaymentBadge paymentStatus={payment} />
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ExternalLink, Leaf, LogOut, Menu, X } from "lucide-react";
@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { signOut } from "@/lib/auth-client";
 import { getRoleLabel } from "@/lib/role-redirect";
 
-export default function DashboardShell({
+function DashboardShellContent({
   portalLabel,
   brandHref,
   navLinks,
@@ -203,5 +203,13 @@ export default function DashboardShell({
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
+  );
+}
+
+export default function DashboardShell(props) {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
+      <DashboardShellContent {...props} />
+    </Suspense>
   );
 }

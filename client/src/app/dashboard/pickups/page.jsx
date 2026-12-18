@@ -6,25 +6,26 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   CalendarPlus,
   CreditCard,
+  Eye,
   Loader2,
   RefreshCw,
+  Search,
   XCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import {
   formatPickupDate,
+  getPaymentStatus,
+  getPickupCategoryLabel,
+  getPickupEstimatedWeight,
+  getPickupStatus,
   PaymentBadge,
+  REQUEST_STATUSES,
   StatusBadge,
 } from "@/components/dashboard/PickupBadges";
 
-const FILTER_TABS = [
-  { key: "all", label: "All" },
-  { key: "pending", label: "Pending" },
-  { key: "active", label: "Active" },
-  { key: "completed", label: "Completed" },
-  { key: "cancelled", label: "Cancelled" },
-];
+const CANCELLABLE_STATUSES = new Set(["REQUESTED", "APPROVED", "SCHEDULED"]);
 
 function PickupsSkeleton() {
   return (
@@ -47,7 +48,8 @@ function MyPickupsContent() {
   const [pickups, setPickups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState("all");
+  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [searchQuery, setSearchQuery] = useState("");
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
   const [payingId, setPayingId] = useState(null);
@@ -104,7 +106,7 @@ function MyPickupsContent() {
     handledPaymentRef.current = handleKey;
 
     if (paymentState === "cancelled") {
-      toast.info("Payment was cancelled. You can complete payment anytime.");
+      toast.info("Payment was cancelled. You can retry checkout anytime.");
       router.replace("/dashboard/pickups", { scroll: false });
       return;
     }
@@ -123,9 +125,7 @@ function MyPickupsContent() {
               setPickups(
                 Array.isArray(refreshed?.pickups) ? refreshed.pickups : []
               );
-              toast.success(
-                "Payment verified! Your pickup has been confirmed."
-              );
+              toast.success("Payment verified! Request status is now PAID.");
             }
           } else {
             toast.info(
@@ -190,27 +190,24 @@ function MyPickupsContent() {
     };
   }, []);
 
-  const tabCounts = useMemo(() => {
-    return {
-      all: pickups.length,
-      pending: pickups.filter((p) => p.status === "pending").length,
-      active: pickups.filter((p) =>
-        ["confirmed", "assigned", "in_progress"].includes(p.status)
-      ).length,
-      completed: pickups.filter((p) => p.status === "completed").length,
-      cancelled: pickups.filter((p) => p.status === "cancelled").length,
-    };
-  }, [pickups]);
-
   const filteredPickups = useMemo(() => {
-    if (activeTab === "all") return pickups;
-    if (activeTab === "active") {
-      return pickups.filter((p) =>
-        ["confirmed", "assigned", "in_progress"].includes(p.status)
+    const q = searchQuery.trim().toLowerCase();
+
+    return pickups.filter((p) => {
+      const status = getPickupStatus(p);
+      if (statusFilter !== "ALL" && status !== statusFilter) {
+        return false;
+      }
+      if (!q) return true;
+
+      return (
+        p.requestNumber?.toLowerCase().includes(q) ||
+        getPickupCategoryLabel(p).toLowerCase().includes(q) ||
+        p.address?.toLowerCase().includes(q) ||
+        p.areaId?.name?.toLowerCase().includes(q)
       );
-    }
-    return pickups.filter((p) => p.status === activeTab);
-  }, [pickups, activeTab]);
+    });
+  }, [pickups, statusFilter, searchQuery]);
 
   const handlePayNow = async (pickup) => {
     try {
@@ -261,7 +258,11 @@ function MyPickupsContent() {
       setPickups((prev) =>
         prev.map((item) =>
           item._id === cancelTarget._id
-            ? updated || { ...item, status: "cancelled" }
+            ? updated || {
+                ...item,
+                requestStatus: "CANCELLED",
+                status: "CANCELLED",
+              }
             : item
         )
       );
@@ -282,8 +283,8 @@ function MyPickupsContent() {
             My Pickups
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Review every pickup request, pay invoices via Stripe, and cancel
-            eligible pending requests.
+            Track request numbers, pay finalized invoices at Awaiting Payment,
+            and view recycling outcomes.
           </p>
         </div>
 
@@ -296,40 +297,44 @@ function MyPickupsContent() {
         </Link>
       </div>
 
-      {/* Filter Tabs */}
-      <div
-        role="tablist"
-        aria-label="Filter pickups by status"
-        className="flex flex-wrap gap-2"
-      >
-        {FILTER_TABS.map((tab) => {
-          const selected = activeTab === tab.key;
-          return (
-            <button
-              key={tab.key}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setActiveTab(tab.key)}
-              className={`inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
-                selected
-                  ? "bg-emerald-600 text-white"
-                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-              }`}
-            >
-              <span>{tab.label}</span>
-              <span
-                className={`rounded-full px-1.5 py-0.5 text-[11px] ${
-                  selected
-                    ? "bg-emerald-700 text-white"
-                    : "bg-slate-100 text-slate-600"
-                }`}
-              >
-                {tabCounts[tab.key]}
-              </span>
-            </button>
-          );
-        })}
+      {/* Search & 9-Status Filter */}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-sm">
+          <label htmlFor="customer-pickup-search" className="sr-only">
+            Search by request number or category
+          </label>
+          <Search
+            className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+            aria-hidden="true"
+          />
+          <input
+            id="customer-pickup-search"
+            type="search"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search request #, category, address..."
+            className="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none"
+          />
+        </div>
+
+        <div className="w-full sm:w-56">
+          <label htmlFor="customer-pickup-status" className="sr-only">
+            Filter by request status
+          </label>
+          <select
+            id="customer-pickup-status"
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+          >
+            <option value="ALL">All Statuses ({pickups.length})</option>
+            {REQUEST_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {status.replace("_", " ")}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
 
       {error && (
@@ -362,10 +367,10 @@ function MyPickupsContent() {
         ) : filteredPickups.length === 0 ? (
           <div className="p-10 text-center">
             <p className="text-base font-semibold text-slate-900">
-              No pickup requests in this view
+              No pickup requests match this filter
             </p>
             <p className="mt-1 text-sm text-slate-600">
-              Try another status tab or schedule a new pickup.
+              Clear your search or status filter, or schedule a new pickup.
             </p>
           </div>
         ) : (
@@ -375,7 +380,7 @@ function MyPickupsContent() {
             aria-labelledby="my-pickups-caption"
             className="max-h-[540px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[820px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[920px] border-separate border-spacing-0 text-left text-sm">
               <caption id="my-pickups-caption" className="sr-only">
                 Customer pickup request history
               </caption>
@@ -385,13 +390,13 @@ function MyPickupsContent() {
                     scope="col"
                     className="border-b border-slate-200 px-6 py-3.5"
                   >
-                    Category
+                    Request #
                   </th>
                   <th
                     scope="col"
                     className="border-b border-slate-200 px-4 py-3.5"
                   >
-                    Area &amp; Address
+                    Categories
                   </th>
                   <th
                     scope="col"
@@ -403,13 +408,13 @@ function MyPickupsContent() {
                     scope="col"
                     className="border-b border-slate-200 px-4 py-3.5"
                   >
-                    Weight &amp; Est. Fee
+                    Fee
                   </th>
                   <th
                     scope="col"
                     className="border-b border-slate-200 px-4 py-3.5"
                   >
-                    Status
+                    Request Status
                   </th>
                   <th
                     scope="col"
@@ -427,50 +432,75 @@ function MyPickupsContent() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredPickups.map((pickup) => {
+                  const status = getPickupStatus(pickup);
+                  const payment = getPaymentStatus(pickup);
+                  const hasFinalFee =
+                    pickup.finalFee !== null && pickup.finalFee !== undefined;
+
                   const canPay =
-                    pickup.paymentStatus === "unpaid" &&
-                    pickup.status !== "cancelled";
+                    status === "AWAITING_PAYMENT" && payment !== "PAID";
                   const canCancel =
-                    pickup.status === "pending" &&
-                    pickup.paymentStatus !== "paid";
+                    CANCELLABLE_STATUSES.has(status) && payment !== "PAID";
                   const isPaying = payingId === pickup._id;
 
                   return (
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="px-6 py-4 font-semibold whitespace-nowrap text-slate-900"
+                        className="px-6 py-4 font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
                       >
-                        {pickup.categoryId?.name || pickup.categoryName || "—"}
+                        <Link
+                          href={`/dashboard/requests/${pickup._id}`}
+                          className="hover:underline"
+                        >
+                          {pickup.requestNumber || pickup._id.slice(-8)}
+                        </Link>
                       </th>
-                      <td className="px-4 py-4 text-slate-600">
-                        <p className="font-medium text-slate-800">
-                          {pickup.areaId?.name || "—"}
+                      <td className="px-4 py-4 text-slate-700">
+                        <p className="font-semibold text-slate-900">
+                          {getPickupCategoryLabel(pickup)}
                         </p>
                         <p className="max-w-[220px] truncate text-xs text-slate-500">
-                          {pickup.address}
+                          {pickup.areaId?.name || "—"} · {pickup.address}
                         </p>
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap text-slate-600">
-                        <p>{formatPickupDate(pickup.pickupDate)}</p>
+                        <p>
+                          {formatPickupDate(
+                            pickup.scheduledDate || pickup.pickupDate
+                          )}
+                        </p>
                         <p className="text-xs text-slate-500">
-                          {pickup.timeSlot}
+                          {pickup.scheduledTimeSlot || pickup.timeSlot}
                         </p>
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap text-slate-700">
-                        <p>{Number(pickup.estimatedWeightKg || 0).toFixed(1)} kg</p>
-                        <p className="text-xs font-semibold text-slate-900">
-                          ${Number(pickup.estimatedAmount || 0).toFixed(2)}
+                        <p className="text-xs text-slate-500">
+                          Est. {getPickupEstimatedWeight(pickup).toFixed(1)} kg ($
+                          {Number(pickup.estimatedAmount || 0).toFixed(2)})
                         </p>
+                        {hasFinalFee && (
+                          <p className="text-xs font-bold text-slate-900">
+                            Final: ${Number(pickup.finalFee).toFixed(2)}
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <StatusBadge status={pickup.status} />
+                        <StatusBadge status={status} />
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <PaymentBadge paymentStatus={pickup.paymentStatus} />
+                        <PaymentBadge paymentStatus={payment} />
                       </td>
                       <td className="px-6 py-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-2">
+                          <Link
+                            href={`/dashboard/requests/${pickup._id}`}
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                          >
+                            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Details</span>
+                          </Link>
+
                           {canPay && (
                             <button
                               type="button"
@@ -489,9 +519,16 @@ function MyPickupsContent() {
                                   aria-hidden="true"
                                 />
                               )}
-                              <span>{isPaying ? "Redirecting..." : "Pay Now"}</span>
+                              <span>
+                                {isPaying
+                                  ? "Redirecting..."
+                                  : payment === "FAILED"
+                                    ? `Retry $${Number(pickup.finalFee || 0).toFixed(2)}`
+                                    : `Pay $${Number(pickup.finalFee || 0).toFixed(2)}`}
+                              </span>
                             </button>
                           )}
+
                           {canCancel && (
                             <button
                               type="button"
@@ -505,9 +542,6 @@ function MyPickupsContent() {
                               />
                               <span>Cancel</span>
                             </button>
-                          )}
-                          {!canPay && !canCancel && (
-                            <span className="text-xs text-slate-400">—</span>
                           )}
                         </div>
                       </td>
@@ -534,18 +568,20 @@ function MyPickupsContent() {
               id="cancel-pickup-title"
               className="text-xl font-bold text-slate-900"
             >
-              Cancel this pickup request?
+              Cancel {cancelTarget.requestNumber || "this pickup"}?
             </h1>
             <p className="text-sm leading-6 text-slate-600">
-              Your pending{" "}
+              Your{" "}
               <span className="font-semibold text-slate-800">
-                {cancelTarget.categoryId?.name || cancelTarget.categoryName}
+                {getPickupCategoryLabel(cancelTarget)}
               </span>{" "}
-              pickup scheduled for{" "}
+              request scheduled for{" "}
               <span className="font-semibold text-slate-800">
-                {formatPickupDate(cancelTarget.pickupDate)}
+                {formatPickupDate(
+                  cancelTarget.scheduledDate || cancelTarget.pickupDate
+                )}
               </span>{" "}
-              will be marked as cancelled.
+              will be marked as CANCELLED.
             </p>
             <div className="flex items-center justify-end gap-3 pt-2">
               <button

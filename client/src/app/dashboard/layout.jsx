@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -25,7 +25,21 @@ const DASHBOARD_LINKS = [
   { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 
-export default function DashboardLayout({ children }) {
+function DashboardLayoutSkeleton() {
+  return (
+    <div className="min-h-screen bg-slate-50 p-6">
+      <div className="mx-auto max-w-7xl space-y-6">
+        <div className="h-14 w-full animate-pulse rounded-2xl bg-slate-200" />
+        <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
+          <div className="h-72 animate-pulse rounded-2xl bg-slate-200" />
+          <div className="h-96 animate-pulse rounded-2xl bg-slate-200 lg:col-span-3" />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function DashboardLayoutContent({ children }) {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session, isPending } = useSession();
@@ -234,5 +248,13 @@ export default function DashboardLayout({ children }) {
         <main className="min-w-0 flex-1">{children}</main>
       </div>
     </div>
+  );
+}
+
+export default function DashboardLayout({ children }) {
+  return (
+    <Suspense fallback={<DashboardLayoutSkeleton />}>
+      <DashboardLayoutContent>{children}</DashboardLayoutContent>
+    </Suspense>
   );
 }

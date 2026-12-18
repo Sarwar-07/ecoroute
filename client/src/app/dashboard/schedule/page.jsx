@@ -2,10 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm, useWatch } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { CalendarPlus, Loader2, RefreshCw } from "lucide-react";
+import { CalendarPlus, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 
@@ -15,14 +15,18 @@ const TIME_SLOTS = [
   "03:00 PM - 06:00 PM",
 ];
 
+const itemSchema = z.object({
+  categoryId: z.string().min(1, "Select a waste category"),
+  estimatedWeight: z.coerce
+    .number({ message: "Enter a valid weight" })
+    .gt(0, "Weight must be > 0 kg")
+    .max(10000, "Weight cannot exceed 10,000 kg"),
+});
+
 const scheduleSchema = z.object({
-  categoryId: z.string().min(1, "Please select a waste category"),
+  items: z.array(itemSchema).min(1, "Add at least one waste item"),
   areaId: z.string().min(1, "Please select a service area"),
   centerId: z.string().optional().default(""),
-  estimatedWeightKg: z.coerce
-    .number({ message: "Please enter a valid weight in kg" })
-    .gt(0, "Estimated weight must be greater than 0 kg")
-    .max(10000, "Estimated weight cannot exceed 10,000 kg"),
   pickupDate: z
     .string()
     .min(1, "Please choose a pickup date")
@@ -54,10 +58,9 @@ export default function SchedulePickupPage() {
   } = useForm({
     resolver: zodResolver(scheduleSchema),
     defaultValues: {
-      categoryId: "",
+      items: [{ categoryId: "", estimatedWeight: "5" }],
       areaId: "",
       centerId: "",
-      estimatedWeightKg: "5",
       pickupDate: "",
       timeSlot: TIME_SLOTS[0],
       address: "",
@@ -65,35 +68,34 @@ export default function SchedulePickupPage() {
     },
   });
 
-  const [watchedCategoryId, watchedWeight, watchedAreaId] = useWatch({
+  const { fields, append, remove } = useFieldArray({
     control,
-    name: ["categoryId", "estimatedWeightKg", "areaId"],
+    name: "items",
   });
 
-  const fetchOptions = async () => {
-    const [catData, areaData, centerData] = await Promise.all([
-      apiFetch("/api/categories", { auth: false }),
-      apiFetch("/api/areas", { auth: false }),
-      apiFetch("/api/recycling-centers", { auth: false }),
-    ]);
-
-    return {
-      categories: Array.isArray(catData?.categories) ? catData.categories : [],
-      areas: Array.isArray(areaData?.areas) ? areaData.areas : [],
-      centers: Array.isArray(centerData?.recyclingCenters)
-        ? centerData.recyclingCenters
-        : [],
-    };
-  };
+  const [watchedItems, watchedAreaId] = useWatch({
+    control,
+    name: ["items", "areaId"],
+  });
 
   const handleRetryOptions = async () => {
     try {
       setLoadingOptions(true);
       setOptionsError("");
-      const opts = await fetchOptions();
-      setCategories(opts.categories);
-      setAreas(opts.areas);
-      setCenters(opts.centers);
+      const [catData, areaData, centerData] = await Promise.all([
+        apiFetch("/api/categories", { auth: false }),
+        apiFetch("/api/areas", { auth: false }),
+        apiFetch("/api/recycling-centers", { auth: false }),
+      ]);
+      setCategories(
+        Array.isArray(catData?.categories) ? catData.categories : []
+      );
+      setAreas(Array.isArray(areaData?.areas) ? areaData.areas : []);
+      setCenters(
+        Array.isArray(centerData?.recyclingCenters)
+          ? centerData.recyclingCenters
+          : []
+      );
     } catch (err) {
       setOptionsError(
         err?.message || "Unable to load pickup categories and service areas."
@@ -142,9 +144,9 @@ export default function SchedulePickupPage() {
     };
   }, []);
 
-  const selectedCategory = useMemo(
-    () => categories.find((c) => c._id === watchedCategoryId) || null,
-    [categories, watchedCategoryId]
+  const categoriesById = useMemo(
+    () => new Map(categories.map((c) => [c._id, c])),
+    [categories]
   );
 
   const filteredCenters = useMemo(() => {
@@ -154,24 +156,41 @@ export default function SchedulePickupPage() {
     );
   }, [centers, watchedAreaId]);
 
-  const estimatedTotal = useMemo(() => {
-    const rate = Number(selectedCategory?.pricePerKg || 0);
-    const weight = Number(watchedWeight || 0);
-    if (!Number.isFinite(rate) || !Number.isFinite(weight) || weight <= 0) {
-      return 0;
-    }
-    return rate * weight;
-  }, [selectedCategory, watchedWeight]);
+  const previewSummary = useMemo(() => {
+    const safeItems = Array.isArray(watchedItems) ? watchedItems : [];
+
+    const lines = safeItems.map((entry, idx) => {
+      const cat = categoriesById.get(entry?.categoryId);
+      const rate = Number(cat?.pricePerKg || 0);
+      const weight = Number(entry?.estimatedWeight || 0);
+      const validWeight = Number.isFinite(weight) && weight > 0 ? weight : 0;
+      const lineTotal = rate * validWeight;
+      return {
+        key: idx,
+        name: cat?.name || `Item #${idx + 1}`,
+        weight: validWeight,
+        rate,
+        lineTotal,
+      };
+    });
+
+    const totalWeight = lines.reduce((sum, l) => sum + l.weight, 0);
+    const totalAmount = lines.reduce((sum, l) => sum + l.lineTotal, 0);
+
+    return { lines, totalWeight, totalAmount };
+  }, [watchedItems, categoriesById]);
 
   const onSubmit = async (values) => {
     try {
-      await apiFetch("/api/pickups", {
+      const data = await apiFetch("/api/pickups", {
         method: "POST",
         body: {
-          categoryId: values.categoryId,
+          items: values.items.map((item) => ({
+            categoryId: item.categoryId,
+            estimatedWeight: Number(item.estimatedWeight),
+          })),
           areaId: values.areaId,
           centerId: values.centerId || null,
-          estimatedWeightKg: Number(values.estimatedWeightKg),
           pickupDate: values.pickupDate,
           timeSlot: values.timeSlot,
           address: values.address,
@@ -179,8 +198,13 @@ export default function SchedulePickupPage() {
         },
       });
 
-      toast.success("Pickup request submitted! We will confirm it shortly.");
-      router.push("/dashboard/pickups");
+      const createdId = data?.pickup?._id;
+      toast.success(
+        `Pickup request ${data?.pickup?.requestNumber || ""} submitted!`
+      );
+      router.push(
+        createdId ? `/dashboard/requests/${createdId}` : "/dashboard/pickups"
+      );
     } catch (err) {
       toast.error(err?.message || "Could not schedule pickup right now.");
     }
@@ -193,7 +217,8 @@ export default function SchedulePickupPage() {
           Schedule a Pickup
         </h1>
         <p className="mt-1 text-sm text-slate-600">
-          Choose your waste category, service area, and preferred pickup window.
+          Add one or more waste categories, choose your service area, and submit
+          your preferred pickup window.
         </p>
       </div>
 
@@ -224,37 +249,96 @@ export default function SchedulePickupPage() {
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2"
+            className="space-y-6 rounded-2xl border border-slate-200 bg-white p-6 shadow-xs lg:col-span-2"
           >
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="pickup-category"
-                  className="block text-sm font-medium text-slate-800"
+            {/* Multi-Item Waste List */}
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="text-sm font-semibold tracking-wide text-slate-700 uppercase">
+                  Waste Items
+                </h2>
+                <button
+                  type="button"
+                  onClick={() => append({ categoryId: "", estimatedWeight: "3" })}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:bg-emerald-100"
                 >
-                  Waste Category
-                </label>
-                <select
-                  id="pickup-category"
-                  required
-                  aria-invalid={errors.categoryId ? "true" : "false"}
-                  {...register("categoryId")}
-                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
-                >
-                  <option value="">Select category...</option>
-                  {categories.map((cat) => (
-                    <option key={cat._id} value={cat._id}>
-                      {cat.name} (${Number(cat.pricePerKg || 0).toFixed(2)}/kg)
-                    </option>
-                  ))}
-                </select>
-                {errors.categoryId && (
-                  <p role="alert" className="mt-1 text-xs font-medium text-red-600">
-                    {errors.categoryId.message}
-                  </p>
-                )}
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Waste Item</span>
+                </button>
               </div>
 
+              <div className="space-y-3">
+                {fields.map((field, index) => (
+                  <div
+                    key={field.id}
+                    className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:grid-cols-12 sm:items-end"
+                  >
+                    <div className="sm:col-span-7">
+                      <label
+                        htmlFor={`item-cat-${index}`}
+                        className="block text-xs font-medium text-slate-700"
+                      >
+                        Waste Category
+                      </label>
+                      <select
+                        id={`item-cat-${index}`}
+                        {...register(`items.${index}.categoryId`)}
+                        className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                      >
+                        <option value="">Select category...</option>
+                        {categories.map((cat) => (
+                          <option key={cat._id} value={cat._id}>
+                            {cat.name} (${Number(cat.pricePerKg || 0).toFixed(2)}
+                            /kg)
+                          </option>
+                        ))}
+                      </select>
+                      {errors.items?.[index]?.categoryId && (
+                        <p role="alert" className="mt-1 text-xs text-red-600">
+                          {errors.items[index].categoryId.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="sm:col-span-4">
+                      <label
+                        htmlFor={`item-weight-${index}`}
+                        className="block text-xs font-medium text-slate-700"
+                      >
+                        Est. Weight (kg)
+                      </label>
+                      <input
+                        id={`item-weight-${index}`}
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        {...register(`items.${index}.estimatedWeight`)}
+                        className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                      />
+                      {errors.items?.[index]?.estimatedWeight && (
+                        <p role="alert" className="mt-1 text-xs text-red-600">
+                          {errors.items[index].estimatedWeight.message}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="flex justify-end sm:col-span-1">
+                      <button
+                        type="button"
+                        disabled={fields.length <= 1}
+                        onClick={() => remove(index)}
+                        aria-label={`Remove waste item ${index + 1}`}
+                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 hover:border-red-200 hover:bg-red-50 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-40"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="pickup-area"
@@ -279,32 +363,6 @@ export default function SchedulePickupPage() {
                 {errors.areaId && (
                   <p role="alert" className="mt-1 text-xs font-medium text-red-600">
                     {errors.areaId.message}
-                  </p>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-              <div>
-                <label
-                  htmlFor="pickup-weight"
-                  className="block text-sm font-medium text-slate-800"
-                >
-                  Estimated Weight (kg)
-                </label>
-                <input
-                  id="pickup-weight"
-                  type="number"
-                  step="0.1"
-                  min="0.1"
-                  required
-                  aria-invalid={errors.estimatedWeightKg ? "true" : "false"}
-                  {...register("estimatedWeightKg")}
-                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
-                />
-                {errors.estimatedWeightKg && (
-                  <p role="alert" className="mt-1 text-xs font-medium text-red-600">
-                    {errors.estimatedWeightKg.message}
                   </p>
                 )}
               </div>
@@ -359,7 +417,7 @@ export default function SchedulePickupPage() {
                   htmlFor="pickup-slot"
                   className="block text-sm font-medium text-slate-800"
                 >
-                  Time Slot
+                  Preferred Time Slot
                 </label>
                 <select
                   id="pickup-slot"
@@ -448,39 +506,41 @@ export default function SchedulePickupPage() {
             <h2 className="text-base font-bold text-slate-900">
               Estimated Cost Preview
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Calculated from the active category rate. The official amount is
-              computed and locked on the server upon submission.
+            <p className="mt-1 text-xs leading-5 text-slate-600">
+              Category rates are snapshotted when submitted. Your final billable
+              fee is computed on the server from actual collected weights.
             </p>
 
-            <dl className="mt-5 space-y-3 border-t border-emerald-200 pt-4 text-sm">
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-600">Category</dt>
-                <dd className="font-semibold text-slate-900">
-                  {selectedCategory?.name || "Not selected"}
-                </dd>
+            <div className="mt-5 space-y-2.5 border-t border-emerald-200 pt-4 text-sm">
+              {previewSummary.lines.map((line) => (
+                <div
+                  key={line.key}
+                  className="flex items-center justify-between gap-2 text-xs"
+                >
+                  <span className="truncate text-slate-700">
+                    {line.name} ({line.weight.toFixed(1)} kg × $
+                    {line.rate.toFixed(2)})
+                  </span>
+                  <span className="font-semibold text-slate-900">
+                    ${line.lineTotal.toFixed(2)}
+                  </span>
+                </div>
+              ))}
+
+              <div className="flex items-center justify-between border-t border-emerald-200 pt-3 text-xs">
+                <span className="text-slate-600">Total Est. Weight</span>
+                <span className="font-semibold text-slate-900">
+                  {previewSummary.totalWeight.toFixed(1)} kg
+                </span>
               </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-600">Rate per kg</dt>
-                <dd className="font-medium text-slate-900">
-                  ${Number(selectedCategory?.pricePerKg || 0).toFixed(2)} / kg
-                </dd>
+
+              <div className="flex items-center justify-between pt-1">
+                <span className="font-bold text-slate-900">Estimated Total</span>
+                <span className="text-xl font-bold text-emerald-700">
+                  ${previewSummary.totalAmount.toFixed(2)}
+                </span>
               </div>
-              <div className="flex items-center justify-between">
-                <dt className="text-slate-600">Estimated Weight</dt>
-                <dd className="font-medium text-slate-900">
-                  {Number(watchedWeight || 0) > 0
-                    ? `${Number(watchedWeight).toFixed(1)} kg`
-                    : "0.0 kg"}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between border-t border-emerald-200 pt-3">
-                <dt className="font-bold text-slate-900">Estimated Total</dt>
-                <dd className="text-xl font-bold text-emerald-700">
-                  ${estimatedTotal.toFixed(2)}
-                </dd>
-              </div>
-            </dl>
+            </div>
           </aside>
         </div>
       )}

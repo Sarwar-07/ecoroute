@@ -14,20 +14,31 @@ import {
 import apiFetch from "@/lib/api";
 
 const STATUS_META = [
-  { key: "pending", label: "Pending", tone: "bg-amber-100 text-amber-800" },
-  { key: "confirmed", label: "Confirmed", tone: "bg-sky-100 text-sky-800" },
-  { key: "assigned", label: "Assigned", tone: "bg-indigo-100 text-indigo-800" },
+  { key: "REQUESTED", label: "Requested", tone: "bg-amber-100 text-amber-800" },
+  { key: "APPROVED", label: "Approved", tone: "bg-sky-100 text-sky-800" },
+  { key: "REJECTED", label: "Rejected", tone: "bg-rose-100 text-rose-800" },
   {
-    key: "in_progress",
-    label: "In Progress",
-    tone: "bg-purple-100 text-purple-800",
+    key: "SCHEDULED",
+    label: "Scheduled",
+    tone: "bg-indigo-100 text-indigo-800",
   },
+  { key: "COLLECTED", label: "Collected", tone: "bg-cyan-100 text-cyan-800" },
   {
-    key: "completed",
+    key: "AWAITING_PAYMENT",
+    label: "Awaiting Payment",
+    tone: "bg-orange-100 text-orange-800",
+  },
+  { key: "PAID", label: "Paid", tone: "bg-teal-100 text-teal-800" },
+  {
+    key: "COMPLETED",
     label: "Completed",
     tone: "bg-emerald-100 text-emerald-800",
   },
-  { key: "cancelled", label: "Cancelled", tone: "bg-slate-200 text-slate-700" },
+  {
+    key: "CANCELLED",
+    label: "Cancelled",
+    tone: "bg-slate-200 text-slate-700",
+  },
 ];
 
 export default function AdminOverviewPage() {
@@ -76,13 +87,13 @@ export default function AdminOverviewPage() {
 
   const kpiCards = [
     {
-      label: "Total Pickups",
+      label: "Total Requests",
       value: stats?.totalPickups ?? 0,
       icon: Package,
       tone: "bg-slate-100 text-slate-700",
     },
     {
-      label: "Active Pickups",
+      label: "Active Workflow",
       value: stats?.activePickups ?? 0,
       icon: Activity,
       tone: "bg-indigo-100 text-indigo-700",
@@ -115,8 +126,8 @@ export default function AdminOverviewPage() {
             Admin Overview
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Platform-wide pickup operations, paid revenue, and active master
-            data.
+            Platform-wide collection requests, verified Stripe revenue, and
+            active master data.
           </p>
         </div>
 
@@ -183,10 +194,10 @@ export default function AdminOverviewPage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              Pickup Status Breakdown
+              Request Status Distribution
             </h2>
             <p className="text-xs text-slate-500">
-              Live counts across all collection stages.
+              Live counts across all 9 workflow stages.
             </p>
           </div>
           <span className="text-xs text-slate-500">
@@ -195,7 +206,7 @@ export default function AdminOverviewPage() {
           </span>
         </div>
 
-        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {STATUS_META.map((item) => (
             <div
               key={item.key}
@@ -218,7 +229,7 @@ export default function AdminOverviewPage() {
         {[
           {
             title: "Manage Pickups",
-            desc: "Filter requests, assign operators, and update statuses.",
+            desc: "Approve & assign operators, reassign before collection, or reject requests.",
             href: "/admin/dashboard/pickups",
           },
           {

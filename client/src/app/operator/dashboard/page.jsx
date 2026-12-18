@@ -1,35 +1,67 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import {
+  ArrowRight,
+  CalendarClock,
   CheckCircle2,
   ClipboardCheck,
   Loader2,
-  Play,
+  Recycle,
   RefreshCw,
+  Scale,
   Truck,
+  Upload,
 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import {
   formatPickupDate,
+  getPaymentStatus,
+  getPickupCategoryLabel,
+  getPickupEstimatedWeight,
+  getPickupStatus,
   PaymentBadge,
   StatusBadge,
 } from "@/components/dashboard/PickupBadges";
 
 const TABS = [
-  { key: "all", label: "All Assigned" },
-  { key: "assigned", label: "Ready to Start" },
-  { key: "in_progress", label: "In Progress" },
-  { key: "completed", label: "Completed" },
+  { key: "ALL", label: "All Assigned" },
+  { key: "APPROVED", label: "Needs Schedule" },
+  { key: "SCHEDULED", label: "Scheduled" },
+  { key: "AWAITING_PAYMENT", label: "Awaiting Payment" },
+  { key: "PAID", label: "Paid (Sort)" },
+  { key: "COMPLETED", label: "Completed" },
+];
+
+const TIME_SLOTS = [
+  "09:00 AM - 12:00 PM",
+  "12:00 PM - 03:00 PM",
+  "03:00 PM - 06:00 PM",
 ];
 
 export default function OperatorDashboardPage() {
   const [pickups, setPickups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [activeTab, setActiveTab] = useState("all");
-  const [updatingId, setUpdatingId] = useState(null);
+  const [activeTab, setActiveTab] = useState("ALL");
+
+  // Schedule modal state
+  const [scheduleTarget, setScheduleTarget] = useState(null);
+  const [scheduledDate, setScheduledDate] = useState("");
+  const [scheduledTimeSlot, setScheduledTimeSlot] = useState(TIME_SLOTS[0]);
+  const [scheduling, setScheduling] = useState(false);
+  const scheduleDialogRef = useRef(null);
+
+  // Collect weights modal state
+  const [collectTarget, setCollectTarget] = useState(null);
+  const [collectWeights, setCollectWeights] = useState({});
+  const [collectionProofUrl, setCollectionProofUrl] = useState("");
+  const [collectionNotes, setCollectionNotes] = useState("");
+  const [uploadingProof, setUploadingProof] = useState(false);
+  const [collecting, setCollecting] = useState(false);
+  const collectDialogRef = useRef(null);
 
   const handleRefresh = async () => {
     try {
@@ -73,48 +105,183 @@ export default function OperatorDashboardPage() {
   const stats = useMemo(() => {
     return {
       total: pickups.length,
-      ready: pickups.filter((p) =>
-        ["assigned", "confirmed", "pending"].includes(p.status)
-      ).length,
-      inProgress: pickups.filter((p) => p.status === "in_progress").length,
-      completed: pickups.filter((p) => p.status === "completed").length,
+      approved: pickups.filter((p) => getPickupStatus(p) === "APPROVED").length,
+      scheduled: pickups.filter((p) => getPickupStatus(p) === "SCHEDULED")
+        .length,
+      paid: pickups.filter((p) => getPickupStatus(p) === "PAID").length,
+      completed: pickups.filter((p) => getPickupStatus(p) === "COMPLETED")
+        .length,
     };
   }, [pickups]);
 
   const filteredPickups = useMemo(() => {
-    if (activeTab === "all") return pickups;
-    if (activeTab === "assigned") {
-      return pickups.filter((p) =>
-        ["assigned", "confirmed", "pending"].includes(p.status)
-      );
-    }
-    return pickups.filter((p) => p.status === activeTab);
+    if (activeTab === "ALL") return pickups;
+    return pickups.filter((p) => getPickupStatus(p) === activeTab);
   }, [pickups, activeTab]);
 
-  const handleStatusChange = async (pickupId, nextStatus) => {
-    try {
-      setUpdatingId(pickupId);
-      const data = await apiFetch(`/api/pickups/${pickupId}/status`, {
-        method: "PATCH",
-        body: { status: nextStatus },
-      });
+  const openScheduleModal = (pickup) => {
+    setScheduleTarget(pickup);
+    const isoDate = (pickup.scheduledDate || pickup.pickupDate || "")
+      .toString()
+      .split("T")[0];
+    setScheduledDate(isoDate);
+    setScheduledTimeSlot(
+      pickup.scheduledTimeSlot || pickup.timeSlot || TIME_SLOTS[0]
+    );
+    scheduleDialogRef.current?.showModal();
+  };
 
+  const handleScheduleSubmit = async (e) => {
+    e.preventDefault();
+    if (!scheduleTarget || !scheduledDate) {
+      toast.error("Please select a scheduled date and time slot.");
+      return;
+    }
+    try {
+      setScheduling(true);
+      const data = await apiFetch(
+        `/api/pickups/${scheduleTarget._id}/schedule`,
+        {
+          method: "PATCH",
+          body: {
+            scheduledDate,
+            scheduledTimeSlot,
+          },
+        }
+      );
       const updated = data?.pickup;
       setPickups((prev) =>
         prev.map((item) =>
-          item._id === pickupId ? updated || { ...item, status: nextStatus } : item
+          item._id === scheduleTarget._id ? updated || item : item
         )
       );
-
-      toast.success(
-        nextStatus === "in_progress"
-          ? "Pickup started and marked In Progress."
-          : "Pickup marked Completed."
-      );
+      toast.success("Pickup scheduled.");
+      scheduleDialogRef.current?.close();
+      setScheduleTarget(null);
     } catch (err) {
-      toast.error(err?.message || "Unable to update pickup status.");
+      toast.error(err?.message || "Could not schedule pickup.");
     } finally {
-      setUpdatingId(null);
+      setScheduling(false);
+    }
+  };
+
+  const openCollectModal = (pickup) => {
+    setCollectTarget(pickup);
+    const items =
+      Array.isArray(pickup.items) && pickup.items.length > 0
+        ? pickup.items
+        : [
+            {
+              _id: "legacy",
+              categoryId: pickup.categoryId,
+              categoryName: pickup.categoryName,
+              savedPricePerKg: pickup.savedPricePerKg,
+              estimatedWeight: pickup.estimatedWeightKg,
+            },
+          ];
+
+    const initialWeights = {};
+    for (const it of items) {
+      initialWeights[it._id] = String(
+        it.actualWeight ?? it.estimatedWeight ?? ""
+      );
+    }
+    setCollectWeights(initialWeights);
+    setCollectionProofUrl(pickup.collectionProofUrl || "");
+    setCollectionNotes(pickup.collectionNotes || "");
+    collectDialogRef.current?.showModal();
+  };
+
+  const handleProofUpload = async (event) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    try {
+      setUploadingProof(true);
+      const formData = new FormData();
+      formData.append("image", file);
+      formData.append("folder", "ecoroute/collections");
+      const res = await apiFetch("/api/uploads/image", {
+        method: "POST",
+        body: formData,
+      });
+      setCollectionProofUrl(res.url || "");
+      toast.success("Collection proof image uploaded.");
+    } catch (err) {
+      toast.error(err?.message || "Proof image upload failed.");
+    } finally {
+      setUploadingProof(false);
+      event.target.value = "";
+    }
+  };
+
+  const collectItemsPreview = useMemo(() => {
+    if (!collectTarget) return { items: [], fee: 0 };
+    const items =
+      Array.isArray(collectTarget.items) && collectTarget.items.length > 0
+        ? collectTarget.items
+        : [
+            {
+              _id: "legacy",
+              categoryId: collectTarget.categoryId,
+              categoryName: collectTarget.categoryName,
+              savedPricePerKg: collectTarget.savedPricePerKg,
+              estimatedWeight: collectTarget.estimatedWeightKg,
+            },
+          ];
+
+    const fee = items.reduce((sum, it) => {
+      const w = Number(collectWeights[it._id] || 0);
+      const rate = Number(it.savedPricePerKg || 0);
+      return sum + (Number.isFinite(w) && w > 0 ? w * rate : 0);
+    }, 0);
+
+    return { items, fee };
+  }, [collectTarget, collectWeights]);
+
+  const handleCollectSubmit = async (e) => {
+    e.preventDefault();
+    if (!collectTarget) return;
+
+    const payloadItems = collectItemsPreview.items.map((it) => ({
+      ...(it._id !== "legacy" ? { itemId: it._id } : {}),
+      categoryId: it.categoryId?._id || it.categoryId,
+      actualWeight: Number(collectWeights[it._id]),
+    }));
+
+    if (
+      payloadItems.some(
+        (it) => !Number.isFinite(it.actualWeight) || it.actualWeight <= 0
+      )
+    ) {
+      toast.error("Enter a valid actual weight (> 0 kg) for every item.");
+      return;
+    }
+
+    try {
+      setCollecting(true);
+      const data = await apiFetch(`/api/pickups/${collectTarget._id}/collect`, {
+        method: "PATCH",
+        body: {
+          items: payloadItems,
+          collectionProofUrl,
+          collectionNotes,
+        },
+      });
+      const updated = data?.pickup;
+      setPickups((prev) =>
+        prev.map((item) =>
+          item._id === collectTarget._id ? updated || item : item
+        )
+      );
+      toast.success(
+        `Weights recorded! Final fee: $${Number(updated?.finalFee || 0).toFixed(2)} (Awaiting Payment).`
+      );
+      collectDialogRef.current?.close();
+      setCollectTarget(null);
+    } catch (err) {
+      toast.error(err?.message || "Could not record collection.");
+    } finally {
+      setCollecting(false);
     }
   };
 
@@ -126,16 +293,22 @@ export default function OperatorDashboardPage() {
       tone: "bg-slate-100 text-slate-700",
     },
     {
-      label: "Ready to Start",
-      value: stats.ready,
+      label: "Needs Schedule",
+      value: stats.approved,
+      icon: CalendarClock,
+      tone: "bg-sky-100 text-sky-700",
+    },
+    {
+      label: "Scheduled",
+      value: stats.scheduled,
       icon: Truck,
       tone: "bg-indigo-100 text-indigo-700",
     },
     {
-      label: "In Progress",
-      value: stats.inProgress,
-      icon: Play,
-      tone: "bg-purple-100 text-purple-700",
+      label: "Paid (Ready to Sort)",
+      value: stats.paid,
+      icon: Recycle,
+      tone: "bg-teal-100 text-teal-700",
     },
     {
       label: "Completed",
@@ -153,23 +326,32 @@ export default function OperatorDashboardPage() {
             Assigned Collection Queue
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Start scheduled doorstep pickups and mark collections completed once
-            collected.
+            Schedule approved pickups, record actual collected weights, and
+            route paid requests to recycling sorting.
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={handleRefresh}
-          disabled={loading}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
-        >
-          <RefreshCw
-            className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-            aria-hidden="true"
-          />
-          <span>Refresh Queue</span>
-        </button>
+        <div className="flex items-center gap-2.5">
+          <Link
+            href="/operator/recycling"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+          >
+            <Recycle className="h-4 w-4" aria-hidden="true" />
+            <span>Recycling Queue ({stats.paid})</span>
+          </Link>
+          <button
+            type="button"
+            onClick={handleRefresh}
+            disabled={loading}
+            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+          >
+            <RefreshCw
+              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+              aria-hidden="true"
+            />
+            <span>Refresh</span>
+          </button>
+        </div>
       </div>
 
       {error && (
@@ -183,10 +365,10 @@ export default function OperatorDashboardPage() {
 
       <section
         aria-label="Operator metrics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5"
       >
         {loading
-          ? Array.from({ length: 4 }).map((_, i) => (
+          ? Array.from({ length: 5 }).map((_, i) => (
               <div
                 key={i}
                 className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white"
@@ -258,74 +440,50 @@ export default function OperatorDashboardPage() {
             <p className="text-base font-semibold text-slate-900">
               No assigned pickups in this view
             </p>
-            <p className="mt-1 text-sm text-slate-600">
-              Requests assigned to your operator account will appear here.
-            </p>
           </div>
         ) : (
           <div
             tabIndex={0}
             role="region"
             aria-labelledby="operator-pickups-caption"
-            className="max-h-[540px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[560px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[820px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[920px] border-separate border-spacing-0 text-left text-sm">
               <caption id="operator-pickups-caption" className="sr-only">
                 Pickups assigned to operator
               </caption>
               <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5"
-                  >
-                    Customer
+                  <th className="border-b border-slate-200 px-6 py-3.5">
+                    Request # &amp; Customer
                   </th>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
-                  >
-                    Category &amp; Weight
+                  <th className="border-b border-slate-200 px-4 py-3.5">
+                    Items &amp; Weights
                   </th>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
-                  >
+                  <th className="border-b border-slate-200 px-4 py-3.5">
                     Area &amp; Address
                   </th>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
-                  >
+                  <th className="border-b border-slate-200 px-4 py-3.5">
                     Schedule
                   </th>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
-                  >
+                  <th className="border-b border-slate-200 px-4 py-3.5">
                     Status
                   </th>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
-                  >
+                  <th className="border-b border-slate-200 px-4 py-3.5">
                     Payment
                   </th>
-                  <th
-                    scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5 text-right"
-                  >
-                    Quick Action
+                  <th className="border-b border-slate-200 px-6 py-3.5 text-right">
+                    Workflow Action
                   </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredPickups.map((pickup) => {
-                  const busy = updatingId === pickup._id;
-                  const canStart = ["assigned", "confirmed", "pending"].includes(
-                    pickup.status
-                  );
-                  const canComplete = pickup.status === "in_progress";
+                  const status = getPickupStatus(pickup);
+                  const payment = getPaymentStatus(pickup);
+                  const canSchedule =
+                    status === "APPROVED" || status === "SCHEDULED";
+                  const canCollect = status === "SCHEDULED";
 
                   return (
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
@@ -333,18 +491,23 @@ export default function OperatorDashboardPage() {
                         scope="row"
                         className="px-6 py-4 font-semibold whitespace-nowrap text-slate-900"
                       >
-                        <p>{pickup.customerName}</p>
+                        <p className="font-mono text-xs text-emerald-700">
+                          {pickup.requestNumber || pickup._id.slice(-8)}
+                        </p>
+                        <p className="mt-0.5">{pickup.customerName}</p>
                         <p className="text-xs font-normal text-slate-500">
                           {pickup.customerEmail}
                         </p>
                       </th>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-700">
+                      <td className="px-4 py-4 text-slate-700">
                         <p className="font-medium text-slate-900">
-                          {pickup.categoryId?.name || pickup.categoryName}
+                          {getPickupCategoryLabel(pickup)}
                         </p>
                         <p className="text-xs text-slate-500">
-                          Est. {Number(pickup.estimatedWeightKg || 0).toFixed(1)}{" "}
-                          kg · ${Number(pickup.estimatedAmount || 0).toFixed(2)}
+                          Est. {getPickupEstimatedWeight(pickup).toFixed(1)} kg
+                          {pickup.finalFee != null
+                            ? ` · Final: $${Number(pickup.finalFee).toFixed(2)}`
+                            : ""}
                         </p>
                       </td>
                       <td className="px-4 py-4 text-slate-600">
@@ -356,64 +519,72 @@ export default function OperatorDashboardPage() {
                         </p>
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap text-slate-600">
-                        <p>{formatPickupDate(pickup.pickupDate)}</p>
+                        <p>
+                          {formatPickupDate(
+                            pickup.scheduledDate || pickup.pickupDate
+                          )}
+                        </p>
                         <p className="text-xs text-slate-500">
-                          {pickup.timeSlot}
+                          {pickup.scheduledTimeSlot || pickup.timeSlot}
                         </p>
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <StatusBadge status={pickup.status} />
+                        <StatusBadge status={status} />
                       </td>
                       <td className="px-4 py-4 whitespace-nowrap">
-                        <PaymentBadge paymentStatus={pickup.paymentStatus} />
+                        <PaymentBadge paymentStatus={payment} />
                       </td>
                       <td className="px-6 py-4 text-right whitespace-nowrap">
-                        {canStart ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              handleStatusChange(pickup._id, "in_progress")
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
-                          >
-                            {busy ? (
-                              <Loader2
-                                className="h-3.5 w-3.5 animate-spin"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <Play className="h-3.5 w-3.5" aria-hidden="true" />
-                            )}
-                            <span>Start Pickup</span>
-                          </button>
-                        ) : canComplete ? (
-                          <button
-                            type="button"
-                            disabled={busy}
-                            onClick={() =>
-                              handleStatusChange(pickup._id, "completed")
-                            }
-                            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
-                          >
-                            {busy ? (
-                              <Loader2
-                                className="h-3.5 w-3.5 animate-spin"
-                                aria-hidden="true"
-                              />
-                            ) : (
-                              <CheckCircle2
+                        <div className="inline-flex items-center justify-end gap-2">
+                          {canSchedule && (
+                            <button
+                              type="button"
+                              onClick={() => openScheduleModal(pickup)}
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+                            >
+                              <CalendarClock
                                 className="h-3.5 w-3.5"
                                 aria-hidden="true"
                               />
-                            )}
-                            <span>Complete</span>
-                          </button>
-                        ) : (
-                          <span className="text-xs text-slate-400">
-                            No action
-                          </span>
-                        )}
+                              <span>
+                                {status === "SCHEDULED"
+                                  ? "Reschedule"
+                                  : "Schedule"}
+                              </span>
+                            </button>
+                          )}
+
+                          {canCollect && (
+                            <button
+                              type="button"
+                              onClick={() => openCollectModal(pickup)}
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                            >
+                              <Scale
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              <span>Record Collection</span>
+                            </button>
+                          )}
+
+                          {status === "PAID" && (
+                            <Link
+                              href="/operator/recycling"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
+                            >
+                              <span>Sort &amp; Complete</span>
+                              <ArrowRight
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                            </Link>
+                          )}
+
+                          {!canSchedule && !canCollect && status !== "PAID" && (
+                            <span className="text-xs text-slate-400">—</span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -423,6 +594,223 @@ export default function OperatorDashboardPage() {
           </div>
         )}
       </div>
+
+      {/* Schedule Modal */}
+      <dialog
+        ref={scheduleDialogRef}
+        closedby="any"
+        aria-labelledby="schedule-modal-title"
+        onClose={() => setScheduleTarget(null)}
+        className="m-auto w-[min(92vw,28rem)] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl"
+      >
+        {scheduleTarget && (
+          <form onSubmit={handleScheduleSubmit} className="space-y-4">
+            <h1 id="schedule-modal-title" className="text-xl font-bold">
+              Schedule Pickup ({scheduleTarget.requestNumber || ""})
+            </h1>
+            <div>
+              <label
+                htmlFor="op-sched-date"
+                className="block text-sm font-medium text-slate-800"
+              >
+                Scheduled Date
+              </label>
+              <input
+                id="op-sched-date"
+                type="date"
+                required
+                value={scheduledDate}
+                onChange={(e) => setScheduledDate(e.target.value)}
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm text-slate-900"
+              />
+            </div>
+            <div>
+              <label
+                htmlFor="op-sched-slot"
+                className="block text-sm font-medium text-slate-800"
+              >
+                Time Slot
+              </label>
+              <select
+                id="op-sched-slot"
+                value={scheduledTimeSlot}
+                onChange={(e) => setScheduledTimeSlot(e.target.value)}
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+              >
+                {TIME_SLOTS.map((slot) => (
+                  <option key={slot} value={slot}>
+                    {slot}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => scheduleDialogRef.current?.close()}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={scheduling}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60"
+              >
+                {scheduling && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                <span>Confirm Schedule</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </dialog>
+
+      {/* Collect Actual Weights Modal */}
+      <dialog
+        ref={collectDialogRef}
+        closedby="any"
+        aria-labelledby="collect-modal-title"
+        onClose={() => setCollectTarget(null)}
+        className="m-auto w-[min(94vw,34rem)] rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-xl"
+      >
+        {collectTarget && (
+          <form onSubmit={handleCollectSubmit} className="space-y-4">
+            <div>
+              <h1 id="collect-modal-title" className="text-xl font-bold">
+                Record Actual Weights ({collectTarget.requestNumber || ""})
+              </h1>
+              <p className="mt-1 text-xs text-slate-600">
+                The backend computes the final fee exclusively from actual
+                collected weights and locked per-kg category rates.
+              </p>
+            </div>
+
+            <div className="space-y-3">
+              {collectItemsPreview.items.map((item) => (
+                <div
+                  key={item._id}
+                  className="flex items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5"
+                >
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      {item.categoryId?.name || item.categoryName}
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Est: {Number(item.estimatedWeight || 0).toFixed(1)} kg ·
+                      Rate: ${Number(item.savedPricePerKg || 0).toFixed(2)}/kg
+                    </p>
+                  </div>
+                  <div className="w-32">
+                    <label
+                      htmlFor={`actual-weight-${item._id}`}
+                      className="sr-only"
+                    >
+                      Actual weight for {item.categoryName}
+                    </label>
+                    <input
+                      id={`actual-weight-${item._id}`}
+                      type="number"
+                      step="0.1"
+                      min="0.1"
+                      required
+                      value={collectWeights[item._id] ?? ""}
+                      onChange={(e) =>
+                        setCollectWeights((prev) => ({
+                          ...prev,
+                          [item._id]: e.target.value,
+                        }))
+                      }
+                      className="block w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+                    />
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm">
+              <span className="font-semibold text-emerald-950">
+                Calculated Final Fee Preview
+              </span>
+              <span className="text-lg font-bold text-emerald-700">
+                ${collectItemsPreview.fee.toFixed(2)}
+              </span>
+            </div>
+
+            <div>
+              <span className="block text-xs font-semibold text-slate-700 uppercase">
+                Optional Collection Proof Image
+              </span>
+              <div className="mt-1.5 flex items-center gap-3">
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+                  {uploadingProof ? (
+                    <Loader2
+                      className="h-4 w-4 animate-spin"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Upload className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>
+                    {uploadingProof ? "Uploading..." : "Upload Proof"}
+                  </span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={handleProofUpload}
+                    disabled={uploadingProof}
+                    className="sr-only"
+                  />
+                </label>
+                {collectionProofUrl && (
+                  <span className="truncate text-xs text-emerald-700">
+                    Uploaded: {collectionProofUrl}
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div>
+              <label
+                htmlFor="op-collect-notes"
+                className="block text-xs font-semibold text-slate-700 uppercase"
+              >
+                Collection Notes (Optional)
+              </label>
+              <textarea
+                id="op-collect-notes"
+                rows={2}
+                value={collectionNotes}
+                onChange={(e) => setCollectionNotes(e.target.value)}
+                placeholder="Any field weighing observations..."
+                className="mt-1 block w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => collectDialogRef.current?.close()}
+                disabled={collecting}
+                className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={collecting || uploadingProof}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700 disabled:opacity-60"
+              >
+                {collecting && (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                )}
+                <span>Submit Collection &amp; Invoice</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </dialog>
     </div>
   );
 }
