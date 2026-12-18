@@ -233,7 +233,7 @@ export default function OperatorRecyclingPage() {
         <div>
           <Link
             href="/operator/dashboard"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-forest hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to Assigned Pickups</span>
@@ -280,9 +280,9 @@ export default function OperatorRecyclingPage() {
           ))}
         </div>
       ) : paidPickups.length === 0 ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-10 text-center shadow-xs">
           <Recycle
-            className="mx-auto h-10 w-10 text-emerald-600"
+            className="mx-auto h-10 w-10 text-brand-emerald"
             aria-hidden="true"
           />
           <h2 className="mt-3 text-lg font-bold text-slate-900">
@@ -309,12 +309,12 @@ export default function OperatorRecyclingPage() {
             return (
               <section
                 key={pickup._id}
-                className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+                className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"
               >
                 <div className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-200 pb-4">
                   <div>
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="font-mono text-sm font-bold text-emerald-700">
+                      <span className="font-mono text-sm font-bold text-brand-forest">
                         {pickup.requestNumber || pickup._id}
                       </span>
                       <StatusBadge status={status} />
@@ -337,7 +337,7 @@ export default function OperatorRecyclingPage() {
                       type="button"
                       disabled={!splitValid || savingId === pickup._id}
                       onClick={() => handleSaveSorting(pickup)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-600 bg-white px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-brand-emerald bg-white px-4 py-2 text-xs font-semibold text-brand-forest hover:bg-brand-tint disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {savingId === pickup._id ? (
                         <Loader2
@@ -354,7 +354,7 @@ export default function OperatorRecyclingPage() {
                       type="button"
                       disabled={!canComplete || completingId === pickup._id}
                       onClick={() => handleMarkCompleted(pickup)}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-xs font-semibold text-white hover:bg-brand-forest disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {completingId === pickup._id ? (
                         <Loader2

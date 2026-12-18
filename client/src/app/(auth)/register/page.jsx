@@ -90,11 +90,14 @@ export default function RegisterPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+      <div className="space-y-1">
+        <p className="text-xs font-semibold tracking-wider text-brand-emerald uppercase">
+          Get Started
+        </p>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Create your customer account
         </h1>
-        <p className="mt-1.5 text-sm text-slate-600">
+        <p className="text-sm leading-6 text-slate-600">
           Sign up to schedule waste pickups and track recycling outcomes.
         </p>
       </div>
@@ -103,7 +106,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="full-name"
-            className="block text-sm font-medium text-slate-800"
+            className="block text-sm font-semibold text-slate-800"
           >
             Full name
           </label>
@@ -118,7 +121,11 @@ export default function RegisterPage() {
             aria-describedby={errors.name ? "register-name-error" : undefined}
             placeholder="Alex Rahman"
             {...register("name")}
-            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+            className={`mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none ${
+              errors.name
+                ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                : "border-slate-300 focus:border-brand-emerald focus:ring-brand-emerald/20"
+            }`}
           />
           {errors.name && (
             <p
@@ -134,7 +141,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="email"
-            className="block text-sm font-medium text-slate-800"
+            className="block text-sm font-semibold text-slate-800"
           >
             Email address
           </label>
@@ -150,7 +157,11 @@ export default function RegisterPage() {
             aria-describedby={errors.email ? "register-email-error" : undefined}
             placeholder="you@example.com"
             {...register("email")}
-            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+            className={`mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none ${
+              errors.email
+                ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                : "border-slate-300 focus:border-brand-emerald focus:ring-brand-emerald/20"
+            }`}
           />
           {errors.email && (
             <p
@@ -166,7 +177,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="phone"
-            className="block text-sm font-medium text-slate-800"
+            className="block text-sm font-semibold text-slate-800"
           >
             Phone number
           </label>
@@ -182,7 +193,11 @@ export default function RegisterPage() {
             aria-describedby={errors.phone ? "register-phone-error" : undefined}
             placeholder="+880 1700 000000"
             {...register("phone")}
-            className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+            className={`mt-1.5 block w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none ${
+              errors.phone
+                ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                : "border-slate-300 focus:border-brand-emerald focus:ring-brand-emerald/20"
+            }`}
           />
           {errors.phone && (
             <p
@@ -198,7 +213,7 @@ export default function RegisterPage() {
         <div>
           <label
             htmlFor="new-password"
-            className="block text-sm font-medium text-slate-800"
+            className="block text-sm font-semibold text-slate-800"
           >
             Password
           </label>
@@ -216,14 +231,18 @@ export default function RegisterPage() {
               }
               placeholder="At least 8 characters"
               {...register("password")}
-              className="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-11 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+              className={`block w-full rounded-xl border bg-white py-2.5 pr-11 pl-3.5 text-sm text-slate-900 placeholder:text-slate-400 focus:ring-2 focus:outline-none ${
+                errors.password
+                  ? "border-red-400 focus:border-red-500 focus:ring-red-500/20"
+                  : "border-slate-300 focus:border-brand-emerald focus:ring-brand-emerald/20"
+              }`}
             />
             <button
               type="button"
               onClick={() => setShowPassword((prev) => !prev)}
               aria-label={showPassword ? "Hide password" : "Show password"}
               aria-pressed={showPassword}
-              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-600"
+              className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-brand-emerald"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -246,7 +265,7 @@ export default function RegisterPage() {
         <button
           type="submit"
           disabled={isSubmitting || googleLoading}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-emerald px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
         >
           {isSubmitting ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -259,7 +278,7 @@ export default function RegisterPage() {
 
       <div className="relative flex items-center">
         <div className="flex-grow border-t border-slate-200" />
-        <span className="mx-3 shrink-0 text-xs font-medium text-slate-500 uppercase">
+        <span className="mx-3 shrink-0 text-xs font-semibold tracking-wide text-slate-400 uppercase">
           or
         </span>
         <div className="flex-grow border-t border-slate-200" />
@@ -269,7 +288,7 @@ export default function RegisterPage() {
         type="button"
         onClick={handleGoogleSignUp}
         disabled={isSubmitting || googleLoading}
-        className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-800 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
+        className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
           <path
@@ -298,7 +317,7 @@ export default function RegisterPage() {
         Already have an account?{" "}
         <Link
           href="/login"
-          className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline focus-visible:outline-2 focus-visible:outline-emerald-600"
+          className="font-semibold text-brand-forest hover:text-brand-emerald hover:underline focus-visible:outline-2 focus-visible:outline-brand-emerald"
         >
           Sign in
         </Link>

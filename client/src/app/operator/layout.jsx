@@ -29,8 +29,8 @@ export default function OperatorLayout({ children }) {
 
   if (isPending || !user || user.role !== "operator") {
     return (
-      <div className="min-h-screen bg-slate-50 px-4 py-6 lg:px-8">
-        <div className="w-full max-w-none space-y-6">
+      <div className="min-h-screen bg-background px-4 py-6 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl space-y-6">
           <div className="h-14 w-full animate-pulse rounded-2xl bg-slate-200" />
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-4">
             <div className="h-64 animate-pulse rounded-2xl bg-slate-200" />

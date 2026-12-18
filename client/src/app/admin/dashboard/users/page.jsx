@@ -165,7 +165,7 @@ export default function AdminUsersPage() {
                 }}
                 className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                   selected
-                    ? "bg-emerald-600 text-white"
+                    ? "bg-brand-emerald text-white shadow-2xs"
                     : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
                 }`}
               >
@@ -189,7 +189,7 @@ export default function AdminUsersPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search name, email, phone..."
-            className="block w-full rounded-xl border border-slate-300 bg-white py-2 pr-4 pl-10 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+            className="block w-full rounded-xl border border-slate-300 bg-white py-2 pr-4 pl-10 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
           />
         </div>
       </div>
@@ -224,9 +224,9 @@ export default function AdminUsersPage() {
             tabIndex={0}
             role="region"
             aria-labelledby="admin-users-caption"
-            className="max-h-[580px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[580px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-brand-emerald"
           >
-            <table className="w-full min-w-[780px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[700px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
               <caption id="admin-users-caption" className="sr-only">
                 Platform user accounts
               </caption>
@@ -234,37 +234,37 @@ export default function AdminUsersPage() {
                 <tr>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5"
+                    className="border-b border-slate-200 py-3 pr-3 pl-4"
                   >
                     Name
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Email
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Phone
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Role
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5 text-right"
+                    className="border-b border-slate-200 py-3 pr-4 pl-3 text-right"
                   >
                     Access Control
                   </th>
@@ -279,12 +279,14 @@ export default function AdminUsersPage() {
                     <tr key={user.id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="px-6 py-4 font-semibold whitespace-nowrap text-slate-900"
+                        className="py-3.5 pr-3 pl-4 align-top font-semibold text-slate-900"
                       >
-                        <div className="flex items-center gap-2">
-                          <span>{user.name || "Unnamed User"}</span>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="break-words">
+                            {user.name || "Unnamed User"}
+                          </span>
                           {isSelf && (
-                            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-semibold text-emerald-800">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-brand-tint px-2 py-0.5 text-[11px] font-semibold text-brand-forest">
                               <ShieldCheck
                                 className="h-3 w-3"
                                 aria-hidden="true"
@@ -294,13 +296,13 @@ export default function AdminUsersPage() {
                           )}
                         </div>
                       </th>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-600">
+                      <td className="px-3 py-3.5 align-top break-all text-slate-600">
                         {user.email}
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-600">
+                      <td className="px-3 py-3.5 align-top whitespace-nowrap text-slate-600">
                         {user.phone || "—"}
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <select
                           aria-label={`Change role for ${user.email}`}
                           disabled={isSelf || isBusy}
@@ -308,25 +310,25 @@ export default function AdminUsersPage() {
                           onChange={(e) =>
                             handleRoleChange(user.id, e.target.value)
                           }
-                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-brand-emerald focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                         >
                           <option value="customer">Customer</option>
                           <option value="operator">Operator</option>
                           <option value="admin">Admin</option>
                         </select>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <span
                           className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                             user.isActive
-                              ? "bg-emerald-100 text-emerald-800"
+                              ? "bg-brand-tint text-brand-forest"
                               : "bg-red-100 text-red-700"
                           }`}
                         >
                           {user.isActive ? "Active" : "Deactivated"}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 pr-4 pl-3 text-right align-top">
                         <button
                           type="button"
                           disabled={isSelf || isBusy}
@@ -334,7 +336,7 @@ export default function AdminUsersPage() {
                           className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
                             user.isActive
                               ? "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
-                              : "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                              : "border-emerald-200 bg-brand-tint text-brand-forest hover:bg-emerald-100"
                           }`}
                         >
                           {user.isActive ? (

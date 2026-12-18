@@ -137,7 +137,7 @@ export default function CustomerDashboardPage() {
 
         <Link
           href="/dashboard/schedule"
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
         >
           <CalendarPlus className="h-4 w-4" aria-hidden="true" />
           <span>Schedule Pickup</span>
@@ -178,7 +178,7 @@ export default function CustomerDashboardPage() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-md"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -199,7 +199,7 @@ export default function CustomerDashboardPage() {
       </section>
 
       {/* Recent Requests Table */}
-      <section className="rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <section className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
@@ -211,7 +211,7 @@ export default function CustomerDashboardPage() {
           </div>
           <Link
             href="/dashboard/pickups"
-            className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
+            className="inline-flex items-center gap-1 text-sm font-semibold text-brand-forest hover:text-brand-emerald hover:underline"
           >
             <span>View all pickups</span>
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -238,7 +238,7 @@ export default function CustomerDashboardPage() {
             </p>
             <Link
               href="/dashboard/schedule"
-              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white hover:bg-brand-forest"
             >
               <CalendarPlus className="h-4 w-4" aria-hidden="true" />
               <span>Schedule Your First Pickup</span>
@@ -306,7 +306,7 @@ export default function CustomerDashboardPage() {
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="py-3.5 pr-3 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
+                        className="py-3.5 pr-3 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-brand-forest"
                       >
                         <Link
                           href={`/dashboard/requests/${pickup._id}`}

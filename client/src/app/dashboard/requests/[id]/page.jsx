@@ -254,7 +254,7 @@ function CustomerRequestDetailContent() {
         <div>
           <Link
             href="/dashboard/pickups"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 hover:underline"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-forest hover:underline"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Back to My Pickups</span>
@@ -277,7 +277,7 @@ function CustomerRequestDetailContent() {
               type="button"
               disabled={paying}
               onClick={handlePayNow}
-              className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest disabled:opacity-60"
             >
               {paying ? (
                 <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -495,7 +495,7 @@ function CustomerRequestDetailContent() {
               <dt className="font-semibold text-slate-900">
                 Verified Final Fee
               </dt>
-              <dd className="text-lg font-bold text-emerald-700">
+              <dd className="text-lg font-bold text-brand-forest">
                 {pickup.finalFee !== null && pickup.finalFee !== undefined
                   ? `$${Number(pickup.finalFee).toFixed(2)}`
                   : "Calculated after weighing"}

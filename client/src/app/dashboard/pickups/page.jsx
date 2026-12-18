@@ -290,7 +290,7 @@ function MyPickupsContent() {
 
         <Link
           href="/dashboard/schedule"
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
+          className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
         >
           <CalendarPlus className="h-4 w-4" aria-hidden="true" />
           <span>New Pickup</span>
@@ -313,7 +313,7 @@ function MyPickupsContent() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search request #, category, address..."
-            className="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none"
+            className="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
           />
         </div>
 
@@ -325,7 +325,7 @@ function MyPickupsContent() {
             id="customer-pickup-status"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+            className="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
           >
             <option value="ALL">All Statuses ({pickups.length})</option>
             {REQUEST_STATUSES.map((status) => (
@@ -354,7 +354,7 @@ function MyPickupsContent() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
         {loading ? (
           <div className="space-y-3 p-6">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -378,7 +378,7 @@ function MyPickupsContent() {
             tabIndex={0}
             role="region"
             aria-labelledby="my-pickups-caption"
-            className="max-h-[540px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[540px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-brand-emerald"
           >
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
               <caption id="my-pickups-caption" className="sr-only">
@@ -388,43 +388,43 @@ function MyPickupsContent() {
                 <tr>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 py-3 pr-3 pl-4"
+                    className="border-b border-slate-200 py-3 pr-2.5 pl-4"
                   >
                     Request #
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-3 py-3"
+                    className="border-b border-slate-200 px-2.5 py-3"
                   >
                     Categories
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-3 py-3"
+                    className="border-b border-slate-200 px-2.5 py-3"
                   >
                     Schedule
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-3 py-3"
+                    className="border-b border-slate-200 px-2.5 py-3"
                   >
                     Fee
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-3 py-3"
+                    className="border-b border-slate-200 px-2.5 py-3"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-3 py-3"
+                    className="border-b border-slate-200 px-2.5 py-3"
                   >
                     Payment
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 py-3 pr-4 pl-3 text-right"
+                    className="border-b border-slate-200 py-3 pr-4 pl-2.5 text-right"
                   >
                     Actions
                   </th>
@@ -447,7 +447,7 @@ function MyPickupsContent() {
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="py-3.5 pr-3 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
+                        className="py-3.5 pr-2.5 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-brand-forest"
                       >
                         <Link
                           href={`/dashboard/requests/${pickup._id}`}
@@ -456,7 +456,7 @@ function MyPickupsContent() {
                           {pickup.requestNumber || pickup._id.slice(-8)}
                         </Link>
                       </th>
-                      <td className="px-3 py-3.5 align-top text-slate-700">
+                      <td className="px-2.5 py-3.5 align-top text-slate-700">
                         <p className="font-semibold break-words text-slate-900">
                           {getPickupCategoryLabel(pickup)}
                         </p>
@@ -464,7 +464,7 @@ function MyPickupsContent() {
                           {pickup.areaId?.name || "—"} · {pickup.address}
                         </p>
                       </td>
-                      <td className="px-3 py-3.5 align-top text-slate-600">
+                      <td className="px-2.5 py-3.5 align-top text-slate-600">
                         <p className="break-words">
                           {formatPickupDate(
                             pickup.scheduledDate || pickup.pickupDate
@@ -474,7 +474,7 @@ function MyPickupsContent() {
                           {pickup.scheduledTimeSlot || pickup.timeSlot}
                         </p>
                       </td>
-                      <td className="px-3 py-3.5 align-top text-slate-700">
+                      <td className="px-2.5 py-3.5 align-top text-slate-700">
                         <p className="text-xs text-slate-500">
                           Est. {getPickupEstimatedWeight(pickup).toFixed(1)} kg ($
                           {Number(pickup.estimatedAmount || 0).toFixed(2)})
@@ -485,13 +485,13 @@ function MyPickupsContent() {
                           </p>
                         )}
                       </td>
-                      <td className="px-3 py-3.5 align-top">
+                      <td className="px-2.5 py-3.5 align-top">
                         <StatusBadge status={status} />
                       </td>
-                      <td className="px-3 py-3.5 align-top">
+                      <td className="px-2.5 py-3.5 align-top">
                         <PaymentBadge paymentStatus={payment} />
                       </td>
-                      <td className="py-3.5 pr-4 pl-3 text-right align-top">
+                      <td className="py-3.5 pr-4 pl-2.5 text-right align-top">
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
                           <Link
                             href={`/dashboard/requests/${pickup._id}`}
@@ -506,7 +506,7 @@ function MyPickupsContent() {
                               type="button"
                               disabled={isPaying}
                               onClick={() => handlePayNow(pickup)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-brand-emerald px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-brand-forest disabled:opacity-60"
                             >
                               {isPaying ? (
                                 <Loader2

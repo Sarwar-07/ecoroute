@@ -334,7 +334,7 @@ export default function OperatorDashboardPage() {
         <div className="flex items-center gap-2.5">
           <Link
             href="/operator/recycling"
-            className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+            className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
           >
             <Recycle className="h-4 w-4" aria-hidden="true" />
             <span>Recycling Queue ({stats.paid})</span>
@@ -379,7 +379,7 @@ export default function OperatorDashboardPage() {
               return (
                 <div
                   key={card.label}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-md"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -415,7 +415,7 @@ export default function OperatorDashboardPage() {
               onClick={() => setActiveTab(tab.key)}
               className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
                 selected
-                  ? "bg-emerald-600 text-white"
+                  ? "bg-brand-emerald text-white shadow-2xs"
                   : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
               }`}
             >
@@ -425,7 +425,7 @@ export default function OperatorDashboardPage() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-slate-200 bg-white shadow-xs">
+      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
         {loading ? (
           <div className="space-y-3 p-6">
             {Array.from({ length: 4 }).map((_, i) => (
@@ -446,7 +446,7 @@ export default function OperatorDashboardPage() {
             tabIndex={0}
             role="region"
             aria-labelledby="operator-pickups-caption"
-            className="max-h-[560px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[560px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-brand-emerald"
           >
             <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
               <caption id="operator-pickups-caption" className="sr-only">
@@ -454,25 +454,25 @@ export default function OperatorDashboardPage() {
               </caption>
               <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
-                  <th className="border-b border-slate-200 py-3 pr-3 pl-4">
+                  <th className="border-b border-slate-200 py-3 pr-2.5 pl-4">
                     Request &amp; Customer
                   </th>
-                  <th className="border-b border-slate-200 px-3 py-3">
+                  <th className="border-b border-slate-200 px-2.5 py-3">
                     Items &amp; Weights
                   </th>
-                  <th className="border-b border-slate-200 px-3 py-3">
+                  <th className="border-b border-slate-200 px-2.5 py-3">
                     Area &amp; Address
                   </th>
-                  <th className="border-b border-slate-200 px-3 py-3">
+                  <th className="border-b border-slate-200 px-2.5 py-3">
                     Schedule
                   </th>
-                  <th className="border-b border-slate-200 px-3 py-3">
+                  <th className="border-b border-slate-200 px-2.5 py-3">
                     Status
                   </th>
-                  <th className="border-b border-slate-200 px-3 py-3">
+                  <th className="border-b border-slate-200 px-2.5 py-3">
                     Payment
                   </th>
-                  <th className="border-b border-slate-200 py-3 pr-4 pl-3 text-right">
+                  <th className="border-b border-slate-200 py-3 pr-4 pl-2.5 text-right">
                     Actions
                   </th>
                 </tr>
@@ -489,9 +489,9 @@ export default function OperatorDashboardPage() {
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="py-3.5 pr-3 pl-4 align-top font-semibold text-slate-900"
+                        className="py-3.5 pr-2.5 pl-4 align-top font-semibold text-slate-900"
                       >
-                        <p className="font-mono text-xs text-emerald-700">
+                        <p className="font-mono text-xs text-brand-forest">
                           {pickup.requestNumber || pickup._id.slice(-8)}
                         </p>
                         <p className="mt-0.5 break-words">
@@ -501,7 +501,7 @@ export default function OperatorDashboardPage() {
                           {pickup.customerEmail}
                         </p>
                       </th>
-                      <td className="px-3 py-3.5 align-top text-slate-700">
+                      <td className="px-2.5 py-3.5 align-top text-slate-700">
                         <p className="font-medium break-words text-slate-900">
                           {getPickupCategoryLabel(pickup)}
                         </p>
@@ -512,7 +512,7 @@ export default function OperatorDashboardPage() {
                             : ""}
                         </p>
                       </td>
-                      <td className="px-3 py-3.5 align-top text-slate-600">
+                      <td className="px-2.5 py-3.5 align-top text-slate-600">
                         <p className="font-medium break-words text-slate-800">
                           {pickup.areaId?.name || "—"}
                         </p>
@@ -520,7 +520,7 @@ export default function OperatorDashboardPage() {
                           {pickup.address}
                         </p>
                       </td>
-                      <td className="px-3 py-3.5 align-top text-slate-600">
+                      <td className="px-2.5 py-3.5 align-top text-slate-600">
                         <p className="break-words">
                           {formatPickupDate(
                             pickup.scheduledDate || pickup.pickupDate
@@ -530,13 +530,13 @@ export default function OperatorDashboardPage() {
                           {pickup.scheduledTimeSlot || pickup.timeSlot}
                         </p>
                       </td>
-                      <td className="px-3 py-3.5 align-top">
+                      <td className="px-2.5 py-3.5 align-top">
                         <StatusBadge status={status} />
                       </td>
-                      <td className="px-3 py-3.5 align-top">
+                      <td className="px-2.5 py-3.5 align-top">
                         <PaymentBadge paymentStatus={payment} />
                       </td>
-                      <td className="py-3.5 pr-4 pl-3 text-right align-top">
+                      <td className="py-3.5 pr-4 pl-2.5 text-right align-top">
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {canSchedule && (
                             <button
@@ -560,7 +560,7 @@ export default function OperatorDashboardPage() {
                             <button
                               type="button"
                               onClick={() => openCollectModal(pickup)}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-brand-forest"
                             >
                               <Scale
                                 className="h-3.5 w-3.5"

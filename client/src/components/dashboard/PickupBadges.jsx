@@ -20,8 +20,8 @@ const STATUS_STYLES = {
   COLLECTED: "bg-cyan-100 text-cyan-800 border-cyan-200",
   AWAITING_PAYMENT: "bg-orange-100 text-orange-800 border-orange-200",
   PAID: "bg-teal-100 text-teal-800 border-teal-200",
-  COMPLETED: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  CANCELLED: "bg-slate-200 text-slate-700 border-slate-300",
+  COMPLETED: "bg-brand-tint text-brand-forest border-emerald-300",
+  CANCELLED: "bg-slate-100 text-slate-700 border-slate-300",
 };
 
 const STATUS_LABELS = {
@@ -39,7 +39,7 @@ const STATUS_LABELS = {
 const PAYMENT_STYLES = {
   UNPAID: "bg-slate-100 text-slate-700 border-slate-200",
   PENDING: "bg-amber-100 text-amber-800 border-amber-200",
-  PAID: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  PAID: "bg-brand-tint text-brand-forest border-emerald-300",
   FAILED: "bg-red-100 text-red-800 border-red-200",
 };
 
@@ -52,7 +52,7 @@ const PAYMENT_LABELS = {
 
 const PROCESSING_STYLES = {
   PENDING: "bg-amber-100 text-amber-800 border-amber-200",
-  PROCESSED: "bg-emerald-100 text-emerald-800 border-emerald-200",
+  PROCESSED: "bg-brand-tint text-brand-forest border-emerald-300",
 };
 
 export function getPickupStatus(pickup) {
