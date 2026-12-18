@@ -60,17 +60,22 @@ export default function AboutPage() {
   return (
     <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero */}
-      <section className="border-b border-emerald-900/5 bg-gradient-to-b from-white via-white to-[#f4fbf7]">
-        <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
-          <div className="max-w-3xl">
+      <section className="relative overflow-hidden border-b border-emerald-900/5 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.08),transparent_50%),linear-gradient(180deg,#ffffff_0%,#fbfffd_68%,#f4fbf7_100%)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-brand-mint/15 blur-3xl"
+        />
+        <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
+          <div className="lg:col-span-7">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
               <Leaf className="h-3.5 w-3.5 text-brand-emerald" aria-hidden="true" />
               About EcoRoute
             </span>
             <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-              Building accountable, measurable recycling workflows
+              Building accountable, measurable{" "}
+              <span className="text-emerald-600">recycling workflows</span>
             </h1>
-            <p className="mt-4 text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
               EcoRoute is a smart waste collection and recycling platform
               designed to replace guesswork with clear scheduling, locked
               per-kilogram pricing, verified Stripe payments, and material-level
@@ -90,6 +95,72 @@ export default function AboutPage() {
               >
                 <span>Explore Categories</span>
               </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-6 shadow-lg shadow-emerald-950/5 sm:p-7">
+              <div className="flex items-center justify-between border-b border-slate-100 pb-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-tint text-brand-forest">
+                    <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">
+                      Platform at a Glance
+                    </p>
+                    <p className="text-xs text-slate-500">
+                      Built for transparent operations
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-brand-tint px-3 py-1 text-xs font-semibold text-brand-forest">
+                  Verified
+                </span>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {[
+                  {
+                    icon: Users,
+                    title: "3 Role Portals",
+                    detail: "Customer, Operator, and Admin views",
+                  },
+                  {
+                    icon: Scale,
+                    title: "Locked Per-Kg Rates",
+                    detail: "Snapshotted at request creation",
+                  },
+                  {
+                    icon: CreditCard,
+                    title: "Stripe-Verified Billing",
+                    detail: "Confirmed via webhook & final weight",
+                  },
+                  {
+                    icon: CheckCircle2,
+                    title: "9-Stage Tracking",
+                    detail: "From pickup request to sorting report",
+                  },
+                ].map((fact) => {
+                  const Icon = fact.icon;
+                  return (
+                    <div
+                      key={fact.title}
+                      className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5"
+                    >
+                      <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-brand-emerald ring-1 ring-slate-200/80">
+                        <Icon className="h-4 w-4" aria-hidden="true" />
+                      </span>
+                      <p className="mt-2.5 text-sm font-bold text-slate-900">
+                        {fact.title}
+                      </p>
+                      <p className="mt-0.5 text-xs leading-5 text-slate-600">
+                        {fact.detail}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

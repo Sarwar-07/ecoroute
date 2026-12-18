@@ -193,8 +193,12 @@ export default function WasteCategoriesClient() {
   return (
     <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero Band */}
-      <section className="border-b border-emerald-900/5 bg-gradient-to-b from-white via-white to-[#f4fbf7]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <section className="relative overflow-hidden border-b border-emerald-900/5 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.08),transparent_50%),linear-gradient(180deg,#ffffff_0%,#fbfffd_68%,#f4fbf7_100%)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-brand-mint/15 blur-3xl"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
@@ -202,7 +206,8 @@ export default function WasteCategoriesClient() {
                 Live Waste Catalog
               </span>
               <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                Supported Waste Categories
+                Supported{" "}
+                <span className="text-emerald-600">Waste Categories</span>
               </h1>
               <p className="mt-3 text-base leading-7 text-slate-600">
                 Transparent per-kilogram pricing managed directly by EcoRoute.

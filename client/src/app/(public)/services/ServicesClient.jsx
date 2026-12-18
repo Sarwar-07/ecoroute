@@ -125,8 +125,12 @@ export default function ServicesClient() {
   return (
     <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero Band */}
-      <section className="border-b border-emerald-900/5 bg-gradient-to-b from-white via-white to-[#f4fbf7]">
-        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+      <section className="relative overflow-hidden border-b border-emerald-900/5 bg-[radial-gradient(ellipse_at_top_right,rgba(16,185,129,0.12),transparent_55%),radial-gradient(ellipse_at_bottom_left,rgba(52,211,153,0.08),transparent_50%),linear-gradient(180deg,#ffffff_0%,#fbfffd_68%,#f4fbf7_100%)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-0 h-72 w-72 rounded-full bg-brand-mint/15 blur-3xl"
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
@@ -134,7 +138,8 @@ export default function ServicesClient() {
                 Services &amp; Coverage
               </span>
               <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
-                Pickup Services, Areas &amp; Recycling Centers
+                Pickup Services, Areas &amp;{" "}
+                <span className="text-emerald-600">Recycling Centers</span>
               </h1>
               <p className="mt-3 text-base leading-7 text-slate-600">
                 Every collection service reads live from EcoRoute&apos;s active
@@ -207,13 +212,33 @@ export default function ServicesClient() {
           </div>
 
           {loadingBase ? (
-            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div
+              aria-label="Loading active waste collection services"
+              className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
+            >
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-36 animate-pulse rounded-2xl border border-slate-200/90 bg-white p-5"
-                />
+                  className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="h-5 w-2/5 animate-pulse rounded bg-slate-200" />
+                    <div className="h-5 w-16 animate-pulse rounded-full bg-emerald-100" />
+                  </div>
+                  <div className="mt-3 h-4 w-full animate-pulse rounded bg-slate-200" />
+                  <div className="mt-1.5 h-4 w-3/4 animate-pulse rounded bg-slate-200" />
+                  <div className="mt-5 h-4 w-32 animate-pulse rounded bg-slate-200" />
+                </div>
               ))}
+            </div>
+          ) : categories.length === 0 ? (
+            <div className="mt-6 rounded-2xl border border-slate-200/90 bg-white p-10 text-center shadow-xs">
+              <p className="text-base font-semibold text-slate-900">
+                No active waste collection services available
+              </p>
+              <p className="mt-1 text-sm text-slate-600">
+                Active categories configured by EcoRoute will appear here.
+              </p>
             </div>
           ) : (
             <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -291,7 +316,44 @@ export default function ServicesClient() {
             </div>
           </div>
 
-          {!loadingBase && areas.length > 0 && (
+          {loadingBase ? (
+            <div
+              aria-label="Loading service areas"
+              className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+            >
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5">
+                      <div className="h-9 w-9 animate-pulse rounded-xl bg-emerald-100" />
+                      <div className="space-y-1.5">
+                        <div className="h-4 w-28 animate-pulse rounded bg-slate-200" />
+                        <div className="h-3 w-16 animate-pulse rounded bg-slate-200" />
+                      </div>
+                    </div>
+                    <div className="h-6 w-14 animate-pulse rounded-lg bg-slate-200" />
+                  </div>
+                  <div className="mt-4 flex gap-2">
+                    <div className="h-5 w-14 animate-pulse rounded-md bg-slate-200" />
+                    <div className="h-5 w-14 animate-pulse rounded-md bg-slate-200" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : areas.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-10 text-center shadow-xs">
+              <p className="text-base font-semibold text-slate-900">
+                No active service areas listed yet
+              </p>
+              <p className="mt-1 text-sm text-slate-600">
+                Supported pickup zones will appear here once enabled by an
+                administrator.
+              </p>
+            </div>
+          ) : (
             <>
               <div
                 className="flex flex-wrap gap-2"
@@ -418,12 +480,29 @@ export default function ServicesClient() {
           </div>
 
           {loadingCenters ? (
-            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <div
+              aria-label="Loading recycling centers"
+              className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3"
+            >
               {Array.from({ length: 3 }).map((_, i) => (
                 <div
                   key={i}
-                  className="h-56 animate-pulse rounded-2xl border border-slate-200/90 bg-white p-6"
-                />
+                  className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="h-11 w-11 animate-pulse rounded-xl bg-emerald-100" />
+                    <div className="h-6 w-24 animate-pulse rounded-full bg-slate-200" />
+                  </div>
+                  <div className="mt-4 h-5 w-3/4 animate-pulse rounded bg-slate-200" />
+                  <div className="mt-3 space-y-2">
+                    <div className="h-4 w-full animate-pulse rounded bg-slate-200" />
+                    <div className="h-4 w-2/3 animate-pulse rounded bg-slate-200" />
+                  </div>
+                  <div className="mt-5 flex gap-2 border-t border-slate-100 pt-4">
+                    <div className="h-6 w-16 animate-pulse rounded-lg bg-emerald-100" />
+                    <div className="h-6 w-16 animate-pulse rounded-lg bg-emerald-100" />
+                  </div>
+                </div>
               ))}
             </div>
           ) : centers.length === 0 ? (
