@@ -9,6 +9,7 @@ import { toast } from "sonner";
 import { signOut } from "@/lib/auth-client";
 import { getRoleLabel } from "@/lib/role-redirect";
 import UserAvatar from "@/components/shared/UserAvatar";
+import NotificationBell from "@/components/shared/NotificationBell";
 import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
 
 function DashboardShellContent({
@@ -101,6 +102,7 @@ function DashboardShellContent({
           </div>
 
           <div className="flex items-center gap-3">
+            <NotificationBell user={user} />
             <div className="hidden items-center gap-2 rounded-full border border-slate-200/90 bg-slate-50/90 py-1 pr-3 pl-1.5 text-xs md:inline-flex">
               <UserAvatar
                 user={user}

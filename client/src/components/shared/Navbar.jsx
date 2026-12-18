@@ -18,6 +18,7 @@ import { toast } from "sonner";
 import { signOut, useSession } from "@/lib/auth-client";
 import { getDashboardPathByRole, getRoleLabel } from "@/lib/role-redirect";
 import UserAvatar from "@/components/shared/UserAvatar";
+import NotificationBell from "@/components/shared/NotificationBell";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -252,6 +253,7 @@ export default function Navbar() {
             />
           ) : user ? (
             <div className="flex items-center gap-2.5">
+              <NotificationBell user={user} />
               <Link
                 href={dashboardPath}
                 className="hidden items-center gap-1.5 rounded-xl bg-brand-emerald px-3.5 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald lg:inline-flex"

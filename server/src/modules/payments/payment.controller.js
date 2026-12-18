@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import { z } from "zod";
 import {
   createCheckoutSession,
+  listMyTransactions,
   verifyCheckoutSession,
 } from "./payment.service.js";
 
@@ -45,6 +46,19 @@ export async function verifySessionHandler(req, res, next) {
     return res.status(200).json({
       success: true,
       ...result,
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+export async function getMyTransactionsHandler(req, res, next) {
+  try {
+    const transactions = await listMyTransactions(req.user.id);
+    return res.status(200).json({
+      success: true,
+      count: transactions.length,
+      transactions,
     });
   } catch (error) {
     return next(error);

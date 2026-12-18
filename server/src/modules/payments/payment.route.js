@@ -2,6 +2,7 @@ import { Router } from "express";
 import verifyJWT from "../../middlewares/verifyJWT.js";
 import {
   createCheckoutSessionHandler,
+  getMyTransactionsHandler,
   verifySessionHandler,
 } from "./payment.controller.js";
 
@@ -13,5 +14,6 @@ router.post(
   createCheckoutSessionHandler
 );
 router.get("/verify-session", verifyJWT, verifySessionHandler);
+router.get("/my", verifyJWT, getMyTransactionsHandler);
 
 export default router;

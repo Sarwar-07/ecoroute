@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   CalendarPlus,
   ClipboardList,
+  CreditCard,
   LayoutDashboard,
   User,
 } from "lucide-react";
@@ -15,6 +16,7 @@ const DASHBOARD_LINKS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
   { href: "/dashboard/schedule", label: "Schedule Pickup", icon: CalendarPlus },
   { href: "/dashboard/pickups", label: "My Pickups", icon: ClipboardList },
+  { href: "/dashboard/payments", label: "Payments", icon: CreditCard },
   { href: "/dashboard/profile", label: "Profile", icon: User },
 ];
 

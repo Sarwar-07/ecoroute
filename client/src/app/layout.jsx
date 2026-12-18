@@ -1,5 +1,6 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "sonner";
+import EcoAiAssistant from "@/components/ai/EcoAiAssistant";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -26,6 +27,7 @@ export default function RootLayout({ children }) {
     >
       <body className="flex min-h-full flex-col bg-background text-foreground selection:bg-brand-tint selection:text-brand-forest">
         {children}
+        <EcoAiAssistant />
         <Toaster richColors position="top-right" closeButton />
       </body>
     </html>

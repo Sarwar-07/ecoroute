@@ -367,3 +367,43 @@ export async function verifyCheckoutSession({ sessionId, user }) {
     pickup,
   };
 }
+
+export async function listMyTransactions(userId) {
+  await connectDB();
+
+  const docs = await Transaction.find({ customerId: String(userId) })
+    .sort({ createdAt: -1 })
+    .populate(
+      "pickupId",
+      "requestNumber requestStatus paymentStatus finalFee estimatedAmount pickupDate scheduledDate address items"
+    )
+    .lean();
+
+  return docs.map((tx) => {
+    const pickup =
+      tx.pickupId && typeof tx.pickupId === "object" ? tx.pickupId : null;
+    const pickupRefId = pickup?._id
+      ? pickup._id.toString()
+      : tx.pickupId
+        ? String(tx.pickupId)
+        : null;
+
+    return {
+      _id: tx._id.toString(),
+      pickupId: pickupRefId,
+      requestNumber: pickup?.requestNumber || null,
+      requestStatus: pickup?.requestStatus || null,
+      pickupAddress: pickup?.address || "",
+      amount: Number(tx.amount || 0),
+      currency: (tx.currency || "usd").toUpperCase(),
+      paymentMethod: "Stripe Card",
+      stripeSessionId: tx.stripeSessionId,
+      stripePaymentIntentId: tx.stripePaymentIntentId || null,
+      status: tx.status || "PENDING",
+      paidAt: tx.paidAt || null,
+      failureReason: tx.failureReason || "",
+      createdAt: tx.createdAt || null,
+      updatedAt: tx.updatedAt || null,
+    };
+  });
+}
