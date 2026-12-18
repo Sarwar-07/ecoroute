@@ -190,9 +190,9 @@ export default function WasteCategoriesClient() {
     : "Schedule Pickup";
 
   return (
-    <div className="bg-background">
+    <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero Band */}
-      <section className="border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 via-white to-slate-50">
+      <section className="border-b border-emerald-900/5 bg-gradient-to-b from-white via-white to-[#f4fbf7]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div className="max-w-2xl">
@@ -233,7 +233,42 @@ export default function WasteCategoriesClient() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <section className="relative w-full overflow-hidden bg-[linear-gradient(180deg,#f4fbf7_0%,#ebf6f0_52%,#f7fbf9_100%)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full bg-emerald-200/25 blur-3xl"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-0 left-1/5 h-80 w-80 rounded-full bg-teal-100/40 blur-3xl"
+        />
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 1440 720"
+          preserveAspectRatio="none"
+          className="pointer-events-none absolute inset-0 h-full w-full opacity-[0.055]"
+        >
+          <path
+            d="M-80 140 C 260 240, 560 40, 940 160 C 1200 240, 1340 110, 1520 150"
+            fill="none"
+            stroke="#059669"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M-60 360 C 300 250, 620 470, 980 340 C 1220 250, 1360 390, 1520 330"
+            fill="none"
+            stroke="#059669"
+            strokeWidth="1.5"
+          />
+          <path
+            d="M-80 580 C 240 480, 580 680, 960 550 C 1220 460, 1360 600, 1520 540"
+            fill="none"
+            stroke="#059669"
+            strokeWidth="1.25"
+          />
+        </svg>
+
+        <div className="relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         {loading ? (
           <div
             className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
@@ -356,7 +391,8 @@ export default function WasteCategoriesClient() {
             })}
           </div>
         )}
-      </div>
+        </div>
+      </section>
 
       <dialog
         ref={dialogRef}
