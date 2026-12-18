@@ -11,6 +11,7 @@ import recyclingCenterRoutes from "./modules/recyclingCenters/recyclingCenter.ro
 import pickupRoutes from "./modules/pickups/pickup.route.js";
 import paymentRoutes from "./modules/payments/payment.route.js";
 import notificationRoutes from "./modules/notifications/notification.route.js";
+import analyticsRoutes from "./modules/analytics/analytics.route.js";
 import aiRoutes from "./modules/ai/ai.route.js";
 
 const app = express();
@@ -54,6 +55,7 @@ app.use("/api/recycling-centers", recyclingCenterRoutes);
 app.use("/api/pickups", pickupRoutes);
 app.use("/api/payments", paymentRoutes);
 app.use("/api/notifications", notificationRoutes);
+app.use("/api/analytics", analyticsRoutes);
 app.use("/api/ai", aiRoutes);
 
 // 404 Not Found handler

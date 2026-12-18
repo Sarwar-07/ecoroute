@@ -19,6 +19,7 @@ import {
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
+import OperatorAnalyticsCharts from "@/components/charts/OperatorAnalyticsCharts";
 import {
   formatPickupDate,
   getPaymentStatus,
@@ -53,6 +54,7 @@ const TIME_SLOTS = [
 
 export default function OperatorDashboardPage() {
   const [pickups, setPickups] = useState([]);
+  const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("ALL");
@@ -77,8 +79,14 @@ export default function OperatorDashboardPage() {
     try {
       setLoading(true);
       setError("");
-      const data = await apiFetch("/api/pickups/assigned");
-      setPickups(Array.isArray(data?.pickups) ? data.pickups : []);
+      const [pickupsData, analyticsData] = await Promise.all([
+        apiFetch("/api/pickups/assigned"),
+        apiFetch("/api/analytics/operator"),
+      ]);
+      setPickups(
+        Array.isArray(pickupsData?.pickups) ? pickupsData.pickups : []
+      );
+      setAnalytics(analyticsData?.analytics || null);
     } catch (err) {
       setError(err?.message || "Failed to load assigned pickups.");
     } finally {
@@ -89,10 +97,16 @@ export default function OperatorDashboardPage() {
   useEffect(() => {
     let active = true;
 
-    apiFetch("/api/pickups/assigned")
-      .then((data) => {
+    Promise.all([
+      apiFetch("/api/pickups/assigned"),
+      apiFetch("/api/analytics/operator"),
+    ])
+      .then(([pickupsData, analyticsData]) => {
         if (active) {
-          setPickups(Array.isArray(data?.pickups) ? data.pickups : []);
+          setPickups(
+            Array.isArray(pickupsData?.pickups) ? pickupsData.pickups : []
+          );
+          setAnalytics(analyticsData?.analytics || null);
           setError("");
         }
       })
@@ -419,6 +433,8 @@ export default function OperatorDashboardPage() {
               );
             })}
       </section>
+
+      <OperatorAnalyticsCharts analytics={analytics} loading={loading} />
 
       <div
         role="tablist"

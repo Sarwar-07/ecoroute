@@ -3,6 +3,7 @@ import { MongoClient } from "mongodb";
 import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { nextCookies } from "better-auth/next-js";
+import { admin } from "better-auth/plugins";
 
 try {
   dns.setDefaultResultOrder?.("ipv4first");
@@ -77,7 +78,13 @@ export function getAuth() {
         },
       },
     },
-    plugins: [nextCookies()],
+    plugins: [
+      admin({
+        defaultRole: "customer",
+        adminRoles: ["admin"],
+      }),
+      nextCookies(),
+    ],
   });
 
   return globalForAuth.__ecoRouteAuth;

@@ -8,11 +8,15 @@ import {
   CheckCircle2,
   DollarSign,
   Package,
+  Recycle,
   RefreshCw,
+  Scale,
+  Truck,
   Users,
 } from "lucide-react";
 import apiFetch from "@/lib/api";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
+import AdminAnalyticsCharts from "@/components/charts/AdminAnalyticsCharts";
 
 const STATUS_META = [
   { key: "REQUESTED", label: "Requested", tone: "bg-amber-100 text-amber-800" },
@@ -51,10 +55,10 @@ export default function AdminOverviewPage() {
     try {
       setLoading(true);
       setError("");
-      const data = await apiFetch("/api/pickups/stats/overview");
-      setStats(data?.stats || null);
+      const data = await apiFetch("/api/analytics/admin");
+      setStats(data?.analytics || null);
     } catch (err) {
-      setError(err?.message || "Unable to load overview statistics.");
+      setError(err?.message || "Unable to load analytics statistics.");
     } finally {
       setLoading(false);
     }
@@ -63,16 +67,16 @@ export default function AdminOverviewPage() {
   useEffect(() => {
     let active = true;
 
-    apiFetch("/api/pickups/stats/overview")
+    apiFetch("/api/analytics/admin")
       .then((data) => {
         if (active) {
-          setStats(data?.stats || null);
+          setStats(data?.analytics || null);
           setError("");
         }
       })
       .catch((err) => {
         if (active) {
-          setError(err?.message || "Unable to load overview statistics.");
+          setError(err?.message || "Unable to load analytics statistics.");
         }
       })
       .finally(() => {
@@ -88,6 +92,20 @@ export default function AdminOverviewPage() {
 
   const kpiCards = [
     {
+      label: "Total Customers",
+      value: stats?.totalCustomers ?? 0,
+      icon: Users,
+      tone: "bg-sky-100 text-sky-700",
+      topBorder: "border-t-sky-500",
+    },
+    {
+      label: "Total Operators",
+      value: stats?.totalOperators ?? 0,
+      icon: Truck,
+      tone: "bg-indigo-100 text-indigo-700",
+      topBorder: "border-t-indigo-500",
+    },
+    {
       label: "Total Requests",
       value: stats?.totalPickups ?? 0,
       icon: Package,
@@ -98,8 +116,8 @@ export default function AdminOverviewPage() {
       label: "Active Workflow",
       value: stats?.activePickups ?? 0,
       icon: Activity,
-      tone: "bg-indigo-100 text-indigo-700",
-      topBorder: "border-t-indigo-500",
+      tone: "bg-amber-100 text-amber-700",
+      topBorder: "border-t-amber-500",
     },
     {
       label: "Completed",
@@ -109,18 +127,25 @@ export default function AdminOverviewPage() {
       topBorder: "border-t-emerald-500",
     },
     {
+      label: "Total Waste Collected",
+      value: `${Number(stats?.totalWasteCollected || 0).toFixed(1)} kg`,
+      icon: Scale,
+      tone: "bg-cyan-100 text-cyan-700",
+      topBorder: "border-t-cyan-500",
+    },
+    {
+      label: "Total Recycled Waste",
+      value: `${Number(stats?.totalRecycledWaste || 0).toFixed(1)} kg`,
+      icon: Recycle,
+      tone: "bg-emerald-100 text-emerald-800",
+      topBorder: "border-t-emerald-600",
+    },
+    {
       label: "Total Paid Revenue",
       value: `$${Number(stats?.totalPaidRevenue || 0).toFixed(2)}`,
       icon: DollarSign,
       tone: "bg-teal-100 text-teal-700",
       topBorder: "border-t-teal-500",
-    },
-    {
-      label: "Total Users",
-      value: stats?.totalUsers ?? 0,
-      icon: Users,
-      tone: "bg-sky-100 text-sky-700",
-      topBorder: "border-t-sky-500",
     },
   ];
 
@@ -129,7 +154,7 @@ export default function AdminOverviewPage() {
       <DashboardPageHeader
         eyebrow="Admin Console"
         title="Admin Overview"
-        description="Platform-wide collection requests, verified Stripe revenue, and active master data."
+        description="Platform-wide collection requests, live MongoDB aggregations, verified Stripe revenue, and recycling impact."
         actions={
           <button
             type="button"
@@ -155,12 +180,13 @@ export default function AdminOverviewPage() {
         </div>
       )}
 
+      {/* KPI Cards */}
       <section
         aria-label="Platform KPIs"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5"
+        className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
         {loading
-          ? Array.from({ length: 5 }).map((_, i) => (
+          ? Array.from({ length: 8 }).map((_, i) => (
               <div
                 key={i}
                 className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white"
@@ -173,12 +199,12 @@ export default function AdminOverviewPage() {
                   key={card.label}
                   className={`rounded-2xl border border-emerald-950/10 border-t-2 ${card.topBorder} bg-white p-5 shadow-sm shadow-emerald-950/5 transition-all hover:-translate-y-0.5 hover:shadow-md`}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
                       {card.label}
                     </span>
                     <span
-                      className={`flex h-9 w-9 items-center justify-center rounded-xl ${card.tone}`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${card.tone}`}
                     >
                       <Icon className="h-4 w-4" aria-hidden="true" />
                     </span>
@@ -191,11 +217,25 @@ export default function AdminOverviewPage() {
             })}
       </section>
 
+      {/* Recharts Analytics */}
+      <section aria-label="Analytics charts" className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">
+            Platform Analytics
+          </h2>
+          <p className="text-xs text-slate-500">
+            Real-time MongoDB aggregation metrics across collections, revenue, areas, and recycling centers.
+          </p>
+        </div>
+        <AdminAnalyticsCharts analytics={stats} loading={loading} />
+      </section>
+
+      {/* Status Distribution Cards */}
       <section className="rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm shadow-emerald-950/5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
-              Request Status Distribution
+              Request Status Breakdown
             </h2>
             <p className="text-xs text-slate-500">
               Live counts across all 9 workflow stages.
@@ -226,6 +266,7 @@ export default function AdminOverviewPage() {
         </div>
       </section>
 
+      {/* Quick Tiles */}
       <section className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         {[
           {
@@ -245,7 +286,7 @@ export default function AdminOverviewPage() {
           },
           {
             title: "User Directory",
-            desc: "Adjust user roles and activate or deactivate accounts.",
+            desc: "Create operator accounts, adjust roles, and manage access.",
             href: "/admin/dashboard/users",
           },
         ].map((tile) => (

@@ -16,24 +16,6 @@ const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
-const DEMO_ACCOUNTS = [
-  {
-    label: "Admin",
-    email: "admin@ecoroute.com",
-    password: "Admin@1234",
-  },
-  {
-    label: "Operator",
-    email: "operator@ecoroute.com",
-    password: "Operator@1234",
-  },
-  {
-    label: "Customer",
-    email: "customer@ecoroute.com",
-    password: "Customer@1234",
-  },
-];
-
 export default function LoginPage() {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
@@ -42,7 +24,6 @@ export default function LoginPage() {
   const {
     register,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(loginSchema),
@@ -51,14 +32,6 @@ export default function LoginPage() {
       password: "",
     },
   });
-
-  const fillDemoAccount = (demo) => {
-    setValue("email", demo.email, { shouldValidate: true, shouldDirty: true });
-    setValue("password", demo.password, {
-      shouldValidate: true,
-      shouldDirty: true,
-    });
-  };
 
   const onSubmit = async (values) => {
     try {
@@ -100,7 +73,7 @@ export default function LoginPage() {
       setGoogleLoading(true);
       const result = await signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/auth-redirect",
       });
 
       if (result?.error) {
@@ -266,24 +239,6 @@ export default function LoginPage() {
           {googleLoading ? "Connecting to Google..." : "Continue with Google"}
         </span>
       </button>
-
-      <div className="rounded-2xl border border-emerald-200/80 bg-brand-tint/50 p-4">
-        <p className="text-xs font-semibold tracking-wide text-brand-forest uppercase">
-          Quick-Fill Demo Credentials
-        </p>
-        <div className="mt-2.5 grid grid-cols-3 gap-2">
-          {DEMO_ACCOUNTS.map((demo) => (
-            <button
-              key={demo.label}
-              type="button"
-              onClick={() => fillDemoAccount(demo)}
-              className="rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-slate-700 shadow-2xs transition-colors hover:border-brand-emerald hover:bg-brand-tint hover:text-brand-forest focus-visible:outline-2 focus-visible:outline-brand-emerald"
-            >
-              {demo.label}
-            </button>
-          ))}
-        </div>
-      </div>
 
       <p className="text-center text-sm text-slate-600">
         Don&apos;t have an account?{" "}

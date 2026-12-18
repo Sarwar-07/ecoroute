@@ -75,7 +75,7 @@ export default function RegisterPage() {
       setGoogleLoading(true);
       const result = await signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: "/auth-redirect",
       });
 
       if (result?.error) {

@@ -40,12 +40,17 @@ function DashboardLayoutContent({ children }) {
   const user = session?.user;
 
   useEffect(() => {
-    if (!isPending && !user) {
+    if (isPending) return;
+    if (!user) {
       router.replace("/login");
+      return;
+    }
+    if (user.role !== "customer") {
+      router.replace("/access-denied");
     }
   }, [isPending, user, router]);
 
-  if (isPending || !user) {
+  if (isPending || !user || user.role !== "customer") {
     return <DashboardLayoutSkeleton />;
   }
 

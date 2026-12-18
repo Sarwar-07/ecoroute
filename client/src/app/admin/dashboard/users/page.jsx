@@ -1,7 +1,21 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { RefreshCw, Search, ShieldCheck, UserCheck, UserX } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import {
+  Eye,
+  EyeOff,
+  Loader2,
+  RefreshCw,
+  Search,
+  ShieldCheck,
+  UserCheck,
+  UserPlus,
+  UserX,
+  X,
+} from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
@@ -14,6 +28,24 @@ const ROLE_TABS = [
   { key: "customer", label: "Customers" },
 ];
 
+const createOperatorSchema = z.object({
+  name: z
+    .string()
+    .trim()
+    .min(2, "Full name must be at least 2 characters")
+    .max(80, "Full name cannot exceed 80 characters"),
+  email: z.string().trim().email("Enter a valid email address"),
+  phone: z
+    .string()
+    .trim()
+    .min(7, "Phone number must be at least 7 characters")
+    .max(25, "Phone number is too long"),
+  password: z
+    .string()
+    .min(8, "Temporary password must be at least 8 characters")
+    .max(128, "Password is too long"),
+});
+
 export default function AdminUsersPage() {
   const { data: session } = useSession();
   const currentUserId = session?.user?.id;
@@ -24,6 +56,23 @@ export default function AdminUsersPage() {
   const [roleFilter, setRoleFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [showPassword, setShowPassword] = useState(false);
+  const createDialogRef = useRef(null);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm({
+    resolver: zodResolver(createOperatorSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
+      password: "",
+    },
+  });
 
   const handleRefresh = async () => {
     try {
@@ -71,6 +120,39 @@ export default function AdminUsersPage() {
     };
   }, [roleFilter]);
 
+  useEffect(() => {
+    const dialog = createDialogRef.current;
+    if (!dialog || "closedBy" in HTMLDialogElement.prototype) {
+      return undefined;
+    }
+
+    const isOutside = (event) => {
+      const rect = dialog.getBoundingClientRect();
+      return (
+        event.clientX < rect.left ||
+        event.clientX > rect.right ||
+        event.clientY < rect.top ||
+        event.clientY > rect.bottom
+      );
+    };
+
+    let pressedOutside = false;
+    const onDown = (e) => {
+      pressedOutside = isOutside(e);
+    };
+    const onUp = (e) => {
+      if (pressedOutside && isOutside(e)) dialog.close();
+      pressedOutside = false;
+    };
+
+    dialog.addEventListener("pointerdown", onDown);
+    dialog.addEventListener("pointerup", onUp);
+    return () => {
+      dialog.removeEventListener("pointerdown", onDown);
+      dialog.removeEventListener("pointerup", onUp);
+    };
+  }, []);
+
   const filteredUsers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return users;
@@ -82,6 +164,44 @@ export default function AdminUsersPage() {
     );
   }, [users, searchQuery]);
 
+  const openCreateOperatorModal = () => {
+    reset({ name: "", email: "", phone: "", password: "" });
+    setShowPassword(false);
+    const dialog = createDialogRef.current;
+    if (dialog && !dialog.open) {
+      dialog.showModal();
+    }
+  };
+
+  const closeCreateOperatorModal = () => {
+    const dialog = createDialogRef.current;
+    if (dialog?.open) {
+      dialog.close();
+    }
+  };
+
+  const onCreateOperator = async (values) => {
+    try {
+      const response = await fetch("/api/admin/operators", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) {
+        toast.error(data?.message || "Failed to create operator account.");
+        return;
+      }
+
+      toast.success(`Operator account created for ${values.email}.`);
+      closeCreateOperatorModal();
+      await handleRefresh();
+    } catch {
+      toast.error("Unable to create operator right now. Please try again.");
+    }
+  };
+
   const handleRoleChange = async (userId, nextRole) => {
     try {
       setBusyId(userId);
@@ -91,7 +211,9 @@ export default function AdminUsersPage() {
       });
       const updated = data?.user;
       setUsers((prev) =>
-        prev.map((u) => (u.id === userId ? updated || { ...u, role: nextRole } : u))
+        prev.map((u) =>
+          u.id === userId ? updated || { ...u, role: nextRole } : u
+        )
       );
       toast.success("User role updated.");
     } catch (err) {
@@ -128,25 +250,39 @@ export default function AdminUsersPage() {
       <DashboardPageHeader
         eyebrow="Admin Console"
         title="User Directory"
-        description="Manage account roles and active status across Customers, Operators, and Admins."
+        description="Provision Operator accounts via Better Auth, manage roles, and control active status across Customers, Operators, and Admins."
         actions={
-          <button
-            type="button"
-            onClick={handleRefresh}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-emerald-950 shadow-sm transition-colors hover:bg-emerald-50 disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            <span>Refresh</span>
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={openCreateOperatorModal}
+              className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
+            >
+              <UserPlus className="h-4 w-4" aria-hidden="true" />
+              <span>Add Operator</span>
+            </button>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-emerald-950 shadow-sm transition-colors hover:bg-emerald-50 disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span>Refresh</span>
+            </button>
+          </>
         }
       />
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div role="tablist" aria-label="Filter users by role" className="flex flex-wrap gap-2">
+        <div
+          role="tablist"
+          aria-label="Filter users by role"
+          className="flex flex-wrap gap-2"
+        >
           {ROLE_TABS.map((tab) => {
             const selected = roleFilter === tab.key;
             return (
@@ -272,7 +408,10 @@ export default function AdminUsersPage() {
                   const isBusy = busyId === user.id;
 
                   return (
-                    <tr key={user.id} className="transition-colors hover:bg-emerald-50/30">
+                    <tr
+                      key={user.id}
+                      className="transition-colors hover:bg-emerald-50/30"
+                    >
                       <th
                         scope="row"
                         className="py-3.5 pr-3 pl-4 align-top font-semibold text-slate-900"
@@ -362,6 +501,167 @@ export default function AdminUsersPage() {
           </div>
         )}
       </div>
+
+      {/* Add Operator Modal */}
+      <dialog
+        ref={createDialogRef}
+        closedby="any"
+        aria-labelledby="create-operator-title"
+        className="m-auto w-[min(94vw,29rem)] rounded-2xl border border-emerald-950/10 bg-white p-6 text-slate-900 shadow-2xl"
+      >
+        <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+          <div>
+            <p className="text-xs font-semibold tracking-wider text-brand-emerald uppercase">
+              Admin Provisioning
+            </p>
+            <h2
+              id="create-operator-title"
+              className="mt-1 text-xl font-bold text-slate-900"
+            >
+              Add New Operator
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={closeCreateOperatorModal}
+            aria-label="Close dialog"
+            className="rounded-lg p-1.5 text-slate-500 hover:bg-slate-100"
+          >
+            <X className="h-5 w-5" aria-hidden="true" />
+          </button>
+        </div>
+
+        <form
+          onSubmit={(event) => handleSubmit(onCreateOperator)(event)}
+          noValidate
+          className="mt-5 space-y-4"
+        >
+          <div>
+            <label
+              htmlFor="op-name"
+              className="block text-sm font-medium text-slate-800"
+            >
+              Full Name
+            </label>
+            <input
+              id="op-name"
+              type="text"
+              placeholder="e.g. Rahim Ahmed"
+              {...register("name")}
+              className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+            />
+            {errors.name && (
+              <p role="alert" className="mt-1 text-xs text-red-600">
+                {errors.name.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="op-email"
+              className="block text-sm font-medium text-slate-800"
+            >
+              Email Address
+            </label>
+            <input
+              id="op-email"
+              type="email"
+              placeholder="operator.name@ecoroute.com"
+              {...register("email")}
+              className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+            />
+            {errors.email && (
+              <p role="alert" className="mt-1 text-xs text-red-600">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="op-phone"
+              className="block text-sm font-medium text-slate-800"
+            >
+              Phone Number
+            </label>
+            <input
+              id="op-phone"
+              type="tel"
+              placeholder="+8801700000000"
+              {...register("phone")}
+              className="mt-1.5 block w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+            />
+            {errors.phone && (
+              <p role="alert" className="mt-1 text-xs text-red-600">
+                {errors.phone.message}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label
+              htmlFor="op-password"
+              className="block text-sm font-medium text-slate-800"
+            >
+              Temporary Password
+            </label>
+            <div className="relative mt-1.5">
+              <input
+                id="op-password"
+                type={showPassword ? "text" : "password"}
+                placeholder="Min 8 characters"
+                {...register("password")}
+                className="block w-full rounded-xl border border-slate-300 py-2.5 pr-11 pl-3.5 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword((prev) => !prev)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-500 hover:text-slate-800"
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+            </div>
+            {errors.password && (
+              <p role="alert" className="mt-1 text-xs text-red-600">
+                {errors.password.message}
+              </p>
+            )}
+          </div>
+
+          <p className="rounded-xl border border-emerald-200 bg-brand-tint/50 px-3.5 py-2 text-xs text-brand-forest">
+            Created via Better Auth server API with role{" "}
+            <span className="font-semibold">operator</span>. Your current Admin
+            session remains active.
+          </p>
+
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={closeCreateOperatorModal}
+              disabled={isSubmitting}
+              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-5 py-2 text-sm font-semibold text-white hover:bg-brand-forest disabled:opacity-60"
+            >
+              {isSubmitting && (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              )}
+              <span>{isSubmitting ? "Creating..." : "Create Operator"}</span>
+            </button>
+          </div>
+        </form>
+      </dialog>
     </div>
   );
 }

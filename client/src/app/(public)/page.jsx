@@ -14,6 +14,7 @@ import {
   Truck,
 } from "lucide-react";
 import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
+import DynamicWasteCategoriesSection from "@/components/home/DynamicWasteCategoriesSection";
 
 const WHY_CHOOSE_ITEMS = [
   {
@@ -125,10 +126,10 @@ export default function HomePage() {
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <Link
-                  href="/waste-categories"
+                  href="/services"
                   className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
                 >
-                  <span>Explore Categories</span>
+                  <span>Explore Services</span>
                 </Link>
               </div>
 
@@ -247,6 +248,9 @@ export default function HomePage() {
       </section>
 
       <EcoSurfaceBackground>
+        {/* Dynamic Waste Categories (from MongoDB) */}
+        <DynamicWasteCategoriesSection />
+
         {/* Why Choose EcoRoute */}
         <section
           aria-labelledby="why-choose-heading"
