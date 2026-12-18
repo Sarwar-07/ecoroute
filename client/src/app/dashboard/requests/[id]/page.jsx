@@ -533,26 +533,28 @@ function CustomerRequestDetailContent() {
           tabIndex={0}
           role="region"
           aria-labelledby="request-items-caption"
-          className="overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+          className="overflow-x-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
         >
-          <table className="w-full min-w-[780px] border-separate border-spacing-0 text-left text-sm">
+          <table className="w-full min-w-[680px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
             <caption id="request-items-caption" className="sr-only">
               Per-item waste weights, rates, and recycling processing status
             </caption>
             <thead className="bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
               <tr>
-                <th className="border-b border-slate-200 px-6 py-3">Category</th>
-                <th className="border-b border-slate-200 px-4 py-3">Rate/kg</th>
-                <th className="border-b border-slate-200 px-4 py-3">
+                <th className="border-b border-slate-200 py-3 pr-3 pl-4">
+                  Category
+                </th>
+                <th className="border-b border-slate-200 px-3 py-3">Rate/kg</th>
+                <th className="border-b border-slate-200 px-3 py-3">
                   Est. / Actual
                 </th>
-                <th className="border-b border-slate-200 px-4 py-3">
+                <th className="border-b border-slate-200 px-3 py-3">
                   Recyclable / Non-Recyclable
                 </th>
-                <th className="border-b border-slate-200 px-4 py-3">
+                <th className="border-b border-slate-200 px-3 py-3">
                   Recycling Center
                 </th>
-                <th className="border-b border-slate-200 px-6 py-3">
+                <th className="border-b border-slate-200 py-3 pr-4 pl-3">
                   Processing
                 </th>
               </tr>
@@ -562,28 +564,28 @@ function CustomerRequestDetailContent() {
                 <tr key={item._id || item.categoryName}>
                   <th
                     scope="row"
-                    className="px-6 py-3.5 font-semibold text-slate-900"
+                    className="py-3.5 pr-3 pl-4 font-semibold break-words text-slate-900"
                   >
                     {item.categoryId?.name || item.categoryName}
                   </th>
-                  <td className="px-4 py-3.5 text-slate-700">
+                  <td className="px-3 py-3.5 text-slate-700">
                     ${Number(item.savedPricePerKg || 0).toFixed(2)}
                   </td>
-                  <td className="px-4 py-3.5 text-slate-700">
+                  <td className="px-3 py-3.5 text-slate-700">
                     {Number(item.estimatedWeight || 0).toFixed(1)} kg /{" "}
                     {item.actualWeight != null
                       ? `${Number(item.actualWeight).toFixed(1)} kg`
                       : "—"}
                   </td>
-                  <td className="px-4 py-3.5 text-slate-700">
+                  <td className="px-3 py-3.5 text-slate-700">
                     {item.processingStatus === "PROCESSED"
                       ? `${Number(item.recyclableWeight || 0).toFixed(1)} kg / ${Number(item.nonRecyclableWeight || 0).toFixed(1)} kg`
                       : "Pending sorting"}
                   </td>
-                  <td className="px-4 py-3.5 text-slate-600">
+                  <td className="px-3 py-3.5 break-words text-slate-600">
                     {item.recyclingCenterId?.name || "—"}
                   </td>
-                  <td className="px-6 py-3.5">
+                  <td className="py-3.5 pr-4 pl-3">
                     <ProcessingStatusBadge
                       processingStatus={item.processingStatus}
                     />

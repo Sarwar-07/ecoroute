@@ -249,9 +249,9 @@ export default function CustomerDashboardPage() {
             tabIndex={0}
             role="region"
             aria-labelledby="recent-pickups-caption"
-            className="max-h-[420px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[420px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[720px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[680px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
               <caption id="recent-pickups-caption" className="sr-only">
                 Recent customer pickup requests
               </caption>
@@ -259,37 +259,37 @@ export default function CustomerDashboardPage() {
                 <tr>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5"
+                    className="border-b border-slate-200 py-3 pr-3 pl-4"
                   >
                     Request #
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Categories
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Area &amp; Date
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Weight &amp; Fee
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Status
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5"
+                    className="border-b border-slate-200 py-3 pr-4 pl-3"
                   >
                     Payment
                   </th>
@@ -306,7 +306,7 @@ export default function CustomerDashboardPage() {
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="px-6 py-4 font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
+                        className="py-3.5 pr-3 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
                       >
                         <Link
                           href={`/dashboard/requests/${pickup._id}`}
@@ -315,20 +315,20 @@ export default function CustomerDashboardPage() {
                           {pickup.requestNumber || pickup._id.slice(-8)}
                         </Link>
                       </th>
-                      <td className="px-4 py-4 font-medium text-slate-900">
+                      <td className="px-3 py-3.5 align-top font-medium break-words text-slate-900">
                         {getPickupCategoryLabel(pickup)}
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-600">
-                        <p className="font-medium text-slate-800">
+                      <td className="px-3 py-3.5 align-top text-slate-600">
+                        <p className="font-medium break-words text-slate-800">
                           {pickup.areaId?.name || "—"}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs break-words text-slate-500">
                           {formatPickupDate(
                             pickup.scheduledDate || pickup.pickupDate
                           )}
                         </p>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-700">
+                      <td className="px-3 py-3.5 align-top text-slate-700">
                         <p>
                           Est. {getPickupEstimatedWeight(pickup).toFixed(1)} kg
                         </p>
@@ -338,10 +338,10 @@ export default function CustomerDashboardPage() {
                             : `Est: $${Number(pickup.estimatedAmount || 0).toFixed(2)}`}
                         </p>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <StatusBadge status={status} />
                       </td>
-                      <td className="px-6 py-4 whitespace-nowrap">
+                      <td className="py-3.5 pr-4 pl-3 align-top">
                         <PaymentBadge paymentStatus={payment} />
                       </td>
                     </tr>

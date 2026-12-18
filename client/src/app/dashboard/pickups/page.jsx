@@ -378,9 +378,9 @@ function MyPickupsContent() {
             tabIndex={0}
             role="region"
             aria-labelledby="my-pickups-caption"
-            className="max-h-[540px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[540px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[920px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
               <caption id="my-pickups-caption" className="sr-only">
                 Customer pickup request history
               </caption>
@@ -388,43 +388,43 @@ function MyPickupsContent() {
                 <tr>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5"
+                    className="border-b border-slate-200 py-3 pr-3 pl-4"
                   >
                     Request #
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Categories
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Schedule
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Fee
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
-                    Request Status
+                    Status
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Payment
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5 text-right"
+                    className="border-b border-slate-200 py-3 pr-4 pl-3 text-right"
                   >
                     Actions
                   </th>
@@ -447,7 +447,7 @@ function MyPickupsContent() {
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="px-6 py-4 font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
+                        className="py-3.5 pr-3 pl-4 align-top font-mono text-xs font-semibold whitespace-nowrap text-emerald-700"
                       >
                         <Link
                           href={`/dashboard/requests/${pickup._id}`}
@@ -456,25 +456,25 @@ function MyPickupsContent() {
                           {pickup.requestNumber || pickup._id.slice(-8)}
                         </Link>
                       </th>
-                      <td className="px-4 py-4 text-slate-700">
-                        <p className="font-semibold text-slate-900">
+                      <td className="px-3 py-3.5 align-top text-slate-700">
+                        <p className="font-semibold break-words text-slate-900">
                           {getPickupCategoryLabel(pickup)}
                         </p>
-                        <p className="max-w-[220px] truncate text-xs text-slate-500">
+                        <p className="text-xs break-words text-slate-500">
                           {pickup.areaId?.name || "—"} · {pickup.address}
                         </p>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-600">
-                        <p>
+                      <td className="px-3 py-3.5 align-top text-slate-600">
+                        <p className="break-words">
                           {formatPickupDate(
                             pickup.scheduledDate || pickup.pickupDate
                           )}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs break-words text-slate-500">
                           {pickup.scheduledTimeSlot || pickup.timeSlot}
                         </p>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-700">
+                      <td className="px-3 py-3.5 align-top text-slate-700">
                         <p className="text-xs text-slate-500">
                           Est. {getPickupEstimatedWeight(pickup).toFixed(1)} kg ($
                           {Number(pickup.estimatedAmount || 0).toFixed(2)})
@@ -485,17 +485,17 @@ function MyPickupsContent() {
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <StatusBadge status={status} />
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <PaymentBadge paymentStatus={payment} />
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center justify-end gap-2">
+                      <td className="py-3.5 pr-4 pl-3 text-right align-top">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
                           <Link
                             href={`/dashboard/requests/${pickup._id}`}
-                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                            className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
                           >
                             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
                             <span>Details</span>
@@ -506,7 +506,7 @@ function MyPickupsContent() {
                               type="button"
                               disabled={isPaying}
                               onClick={() => handlePayNow(pickup)}
-                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
                             >
                               {isPaying ? (
                                 <Loader2
@@ -534,7 +534,7 @@ function MyPickupsContent() {
                               type="button"
                               disabled={isPaying}
                               onClick={() => openCancelDialog(pickup)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-60"
+                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-60"
                             >
                               <XCircle
                                 className="h-3.5 w-3.5"

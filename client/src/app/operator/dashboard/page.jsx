@@ -446,34 +446,34 @@ export default function OperatorDashboardPage() {
             tabIndex={0}
             role="region"
             aria-labelledby="operator-pickups-caption"
-            className="max-h-[560px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[560px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[920px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
               <caption id="operator-pickups-caption" className="sr-only">
                 Pickups assigned to operator
               </caption>
               <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-semibold tracking-wide text-slate-600 uppercase">
                 <tr>
-                  <th className="border-b border-slate-200 px-6 py-3.5">
-                    Request # &amp; Customer
+                  <th className="border-b border-slate-200 py-3 pr-3 pl-4">
+                    Request &amp; Customer
                   </th>
-                  <th className="border-b border-slate-200 px-4 py-3.5">
+                  <th className="border-b border-slate-200 px-3 py-3">
                     Items &amp; Weights
                   </th>
-                  <th className="border-b border-slate-200 px-4 py-3.5">
+                  <th className="border-b border-slate-200 px-3 py-3">
                     Area &amp; Address
                   </th>
-                  <th className="border-b border-slate-200 px-4 py-3.5">
+                  <th className="border-b border-slate-200 px-3 py-3">
                     Schedule
                   </th>
-                  <th className="border-b border-slate-200 px-4 py-3.5">
+                  <th className="border-b border-slate-200 px-3 py-3">
                     Status
                   </th>
-                  <th className="border-b border-slate-200 px-4 py-3.5">
+                  <th className="border-b border-slate-200 px-3 py-3">
                     Payment
                   </th>
-                  <th className="border-b border-slate-200 px-6 py-3.5 text-right">
-                    Workflow Action
+                  <th className="border-b border-slate-200 py-3 pr-4 pl-3 text-right">
+                    Actions
                   </th>
                 </tr>
               </thead>
@@ -489,18 +489,20 @@ export default function OperatorDashboardPage() {
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="px-6 py-4 font-semibold whitespace-nowrap text-slate-900"
+                        className="py-3.5 pr-3 pl-4 align-top font-semibold text-slate-900"
                       >
                         <p className="font-mono text-xs text-emerald-700">
                           {pickup.requestNumber || pickup._id.slice(-8)}
                         </p>
-                        <p className="mt-0.5">{pickup.customerName}</p>
-                        <p className="text-xs font-normal text-slate-500">
+                        <p className="mt-0.5 break-words">
+                          {pickup.customerName}
+                        </p>
+                        <p className="text-xs font-normal break-all text-slate-500">
                           {pickup.customerEmail}
                         </p>
                       </th>
-                      <td className="px-4 py-4 text-slate-700">
-                        <p className="font-medium text-slate-900">
+                      <td className="px-3 py-3.5 align-top text-slate-700">
+                        <p className="font-medium break-words text-slate-900">
                           {getPickupCategoryLabel(pickup)}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -510,37 +512,37 @@ export default function OperatorDashboardPage() {
                             : ""}
                         </p>
                       </td>
-                      <td className="px-4 py-4 text-slate-600">
-                        <p className="font-medium text-slate-800">
+                      <td className="px-3 py-3.5 align-top text-slate-600">
+                        <p className="font-medium break-words text-slate-800">
                           {pickup.areaId?.name || "—"}
                         </p>
-                        <p className="max-w-[230px] truncate text-xs text-slate-500">
+                        <p className="text-xs break-words text-slate-500">
                           {pickup.address}
                         </p>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap text-slate-600">
-                        <p>
+                      <td className="px-3 py-3.5 align-top text-slate-600">
+                        <p className="break-words">
                           {formatPickupDate(
                             pickup.scheduledDate || pickup.pickupDate
                           )}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs break-words text-slate-500">
                           {pickup.scheduledTimeSlot || pickup.timeSlot}
                         </p>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <StatusBadge status={status} />
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <PaymentBadge paymentStatus={payment} />
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center justify-end gap-2">
+                      <td className="py-3.5 pr-4 pl-3 text-right align-top">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {canSchedule && (
                             <button
                               type="button"
                               onClick={() => openScheduleModal(pickup)}
-                              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
+                              className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-semibold text-indigo-800 hover:bg-indigo-100"
                             >
                               <CalendarClock
                                 className="h-3.5 w-3.5"
@@ -558,7 +560,7 @@ export default function OperatorDashboardPage() {
                             <button
                               type="button"
                               onClick={() => openCollectModal(pickup)}
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
                             >
                               <Scale
                                 className="h-3.5 w-3.5"
@@ -571,7 +573,7 @@ export default function OperatorDashboardPage() {
                           {status === "PAID" && (
                             <Link
                               href="/operator/recycling"
-                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-teal-700"
+                              className="inline-flex items-center gap-1.5 rounded-xl bg-teal-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-teal-700"
                             >
                               <span>Sort &amp; Complete</span>
                               <ArrowRight
