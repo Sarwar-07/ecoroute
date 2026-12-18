@@ -13,6 +13,7 @@ import {
   Sparkles,
   Truck,
 } from "lucide-react";
+import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
 
 const WHY_CHOOSE_ITEMS = [
   {
@@ -93,7 +94,7 @@ const RECYCLING_TIPS = [
 
 export default function HomePage() {
   return (
-    <div className="bg-background">
+    <div className="w-full overflow-x-clip bg-background">
       {/* Hero Section */}
       <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-emerald-50/90 via-white to-slate-50">
         <div
@@ -247,11 +248,12 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Why Choose EcoRoute */}
-      <section
-        aria-labelledby="why-choose-heading"
-        className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
-      >
+      <EcoSurfaceBackground>
+        {/* Why Choose EcoRoute */}
+        <section
+          aria-labelledby="why-choose-heading"
+          className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8 lg:py-20"
+        >
         <div className="mx-auto max-w-2xl text-center">
           <p className="text-xs font-semibold tracking-wider text-brand-emerald uppercase">
             Why EcoRoute
@@ -294,7 +296,7 @@ export default function HomePage() {
       {/* 5-Step How It Works */}
       <section
         aria-labelledby="how-it-works-heading"
-        className="border-y border-slate-200/80 bg-white py-16 lg:py-20"
+        className="border-y border-emerald-900/5 bg-white/60 py-16 backdrop-blur-2xs lg:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -324,7 +326,7 @@ export default function HomePage() {
               return (
                 <div
                   key={step.step}
-                  className="flex flex-col rounded-2xl border border-slate-200/90 bg-slate-50/70 p-5 transition-colors hover:border-emerald-200 hover:bg-white"
+                  className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all hover:border-emerald-200 hover:shadow-sm"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-emerald shadow-2xs ring-1 ring-slate-200/80">
@@ -449,6 +451,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      </EcoSurfaceBackground>
     </div>
   );
 }

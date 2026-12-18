@@ -12,6 +12,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import apiFetch from "@/lib/api";
+import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
 
 export default function ServicesClient() {
   const [areas, setAreas] = useState([]);
@@ -122,9 +123,9 @@ export default function ServicesClient() {
   }, [selectedAreaId, fetchCentersByArea]);
 
   return (
-    <div className="bg-background">
+    <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero Band */}
-      <section className="border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 via-white to-slate-50">
+      <section className="border-b border-emerald-900/5 bg-gradient-to-b from-white via-white to-[#f4fbf7]">
         <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
@@ -162,7 +163,8 @@ export default function ServicesClient() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+      <EcoSurfaceBackground>
+        <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
         {error && (
           <div
             role="alert"
@@ -524,7 +526,8 @@ export default function ServicesClient() {
             </div>
           )}
         </section>
-      </div>
+        </div>
+      </EcoSurfaceBackground>
     </div>
   );
 }

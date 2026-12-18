@@ -1,3 +1,5 @@
+import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
+
 export const metadata = {
   title: "Terms of Service | EcoRoute",
   description:
@@ -6,8 +8,8 @@ export const metadata = {
 
 export default function TermsPage() {
   return (
-    <div className="bg-background">
-      <section className="border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 via-white to-slate-50">
+    <div className="w-full overflow-x-clip bg-[#f4fbf7]">
+      <section className="border-b border-emerald-900/5 bg-gradient-to-b from-white via-white to-[#f4fbf7]">
         <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
           <span className="inline-flex rounded-full border border-emerald-200 bg-white px-3 py-1 text-xs font-semibold tracking-wider text-brand-forest uppercase">
             Legal
@@ -21,7 +23,8 @@ export default function TermsPage() {
         </div>
       </section>
 
-      <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
+      <EcoSurfaceBackground>
+        <article className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="space-y-8 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-10">
           <section className="space-y-2">
             <h2 className="text-xl font-semibold text-slate-900">
@@ -71,7 +74,8 @@ export default function TermsPage() {
             </p>
           </section>
         </div>
-      </article>
+        </article>
+      </EcoSurfaceBackground>
     </div>
   );
 }

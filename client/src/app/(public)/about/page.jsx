@@ -10,6 +10,7 @@ import {
   ShieldCheck,
   Users,
 } from "lucide-react";
+import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
 
 export const metadata = {
   title: "About & How It Works | EcoRoute",
@@ -57,9 +58,9 @@ const WORKFLOW_STEPS = [
 
 export default function AboutPage() {
   return (
-    <div className="bg-background">
+    <div className="w-full overflow-x-clip bg-[#f4fbf7]">
       {/* Page Hero */}
-      <section className="border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 via-white to-slate-50">
+      <section className="border-b border-emerald-900/5 bg-gradient-to-b from-white via-white to-[#f4fbf7]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-16">
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
@@ -94,7 +95,8 @@ export default function AboutPage() {
         </div>
       </section>
 
-      <div className="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
+      <EcoSurfaceBackground>
+        <div className="mx-auto max-w-7xl space-y-16 px-4 py-14 sm:px-6 lg:px-8">
         {/* Core Pillars */}
         <section aria-labelledby="pillars-heading">
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
@@ -217,7 +219,8 @@ export default function AboutPage() {
             </Link>
           </div>
         </section>
-      </div>
+        </div>
+      </EcoSurfaceBackground>
     </div>
   );
 }
