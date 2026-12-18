@@ -1,15 +1,35 @@
 @import "tailwindcss";
 
 :root {
+  --brand-forest: #065f46;
+  --brand-emerald: #059669;
+  --brand-mint: #10b981;
+  --brand-tint: #ecfdf5;
   --background: #f8fafc;
+  --surface-card: #ffffff;
   --foreground: #0f172a;
+  --surface-muted: #475569;
+  --border-subtle: #e2e8f0;
 }
 
 @theme inline {
+  --color-brand-forest: var(--brand-forest);
+  --color-brand-emerald: var(--brand-emerald);
+  --color-brand-mint: var(--brand-mint);
+  --color-brand-tint: var(--brand-tint);
   --color-background: var(--background);
+  --color-surface-card: var(--surface-card);
   --color-foreground: var(--foreground);
+  --color-surface-muted: var(--surface-muted);
+  --color-border-subtle: var(--border-subtle);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 body {
@@ -28,4 +48,53 @@ dialog::backdrop {
   backdrop-filter: blur(2px);
   overflow: hidden;
   overscroll-behavior: contain;
+}
+
+/* Account dropdown popover positioning and discrete entry/exit transitions */
+@supports not selector(:popover-open) {
+  [popover]:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+.nav-account-popover {
+  margin: 0;
+}
+
+@supports (position-area: block-end) {
+  .nav-account-popover {
+    position-area: block-end span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+    inset: auto;
+    margin-block-start: 0.5rem;
+  }
+}
+
+@supports not (position-area: block-end) {
+  .nav-account-popover {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .nav-account-popover {
+    opacity: 0;
+    translate: 0 -0.25rem;
+    transition: opacity 0.15s ease, translate 0.15s ease, display 0.15s,
+      overlay 0.15s;
+    transition-behavior: allow-discrete;
+  }
+
+  .nav-account-popover:is(:popover-open, .\:popover-open) {
+    opacity: 1;
+    translate: 0 0;
+    transition-duration: 0.1s;
+
+    @starting-style {
+      opacity: 0;
+      translate: 0 -0.25rem;
+    }
+  }
 }

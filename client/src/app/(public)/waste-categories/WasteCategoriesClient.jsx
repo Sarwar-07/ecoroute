@@ -21,7 +21,7 @@ function CategoryImage({ src, alt }) {
 
   if (!src || failed) {
     return (
-      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-100 text-emerald-700">
+      <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-100 text-brand-forest">
         <Recycle className="h-12 w-12" aria-hidden="true" />
       </div>
     );
@@ -172,170 +172,179 @@ export default function WasteCategoriesClient() {
     : "Schedule Pickup";
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
-      <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="max-w-2xl">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-800 uppercase">
-            <Recycle className="h-3.5 w-3.5" aria-hidden="true" />
-            Live Waste Catalog
-          </span>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Supported Waste Categories
-          </h1>
-          <p className="mt-2 text-base leading-7 text-slate-600">
-            Transparent per-kilogram pricing managed directly by EcoRoute.
-            Rates are snapshotted at request creation and applied to verified
-            collected weights.
-          </p>
-        </div>
+    <div className="bg-background">
+      {/* Page Hero Band */}
+      <section className="border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 via-white to-slate-50">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <div className="max-w-2xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
+                <Recycle className="h-3.5 w-3.5 text-brand-emerald" aria-hidden="true" />
+                Live Waste Catalog
+              </span>
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                Supported Waste Categories
+              </h1>
+              <p className="mt-3 text-base leading-7 text-slate-600">
+                Transparent per-kilogram pricing managed directly by EcoRoute.
+                Rates are snapshotted at request creation and applied to
+                verified collected weights.
+              </p>
+            </div>
 
-        <div className="w-full md:w-80">
-          <label htmlFor="category-search" className="sr-only">
-            Search waste categories
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
-              aria-hidden="true"
-            />
-            <input
-              id="category-search"
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Filter by category or item..."
-              className="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-4 pl-10 text-sm text-slate-900 placeholder:text-slate-400 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
-            />
-          </div>
-        </div>
-      </div>
-
-      {loading ? (
-        <div
-          className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
-          aria-label="Loading waste categories"
-        >
-          {Array.from({ length: 6 }).map((_, index) => (
-            <div
-              key={index}
-              className="overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
-            >
-              <div className="h-44 w-full animate-pulse rounded-xl bg-slate-200" />
-              <div className="mt-4 h-5 w-1/2 animate-pulse rounded bg-slate-200" />
-              <div className="mt-2 h-4 w-full animate-pulse rounded bg-slate-200" />
-              <div className="mt-1.5 h-4 w-3/4 animate-pulse rounded bg-slate-200" />
-              <div className="mt-5 flex gap-2">
-                <div className="h-9 flex-1 animate-pulse rounded-lg bg-slate-200" />
-                <div className="h-9 flex-1 animate-pulse rounded-lg bg-slate-200" />
+            <div className="w-full md:w-80">
+              <label htmlFor="category-search" className="sr-only">
+                Search waste categories
+              </label>
+              <div className="relative">
+                <Search
+                  className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-slate-400"
+                  aria-hidden="true"
+                />
+                <input
+                  id="category-search"
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Filter by category or item..."
+                  className="block w-full rounded-xl border border-slate-300 bg-white py-3 pr-4 pl-10 text-sm text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+                />
               </div>
             </div>
-          ))}
+          </div>
         </div>
-      ) : error ? (
-        <div
-          role="alert"
-          className="mt-10 rounded-2xl border border-red-200 bg-red-50 p-6 text-center"
-        >
-          <p className="text-sm font-medium text-red-800">{error}</p>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="mt-4 inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+      </section>
+
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        {loading ? (
+          <div
+            className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3"
+            aria-label="Loading waste categories"
           >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            <span>Retry</span>
-          </button>
-        </div>
-      ) : filteredCategories.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs">
-          <p className="text-base font-semibold text-slate-900">
-            No matching waste categories found
-          </p>
-          <p className="mt-1 text-sm text-slate-600">
-            {searchQuery
-              ? "Try clearing your search filter to view all active categories."
-              : "Active waste categories will appear here once configured by an administrator."}
-          </p>
-        </div>
-      ) : (
-        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredCategories.map((category) => (
-            <article
-              key={category._id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md"
-            >
-              <div className="relative h-48 w-full overflow-hidden bg-slate-100">
-                <CategoryImage
-                  src={category.imageUrl}
-                  alt={category.name}
-                />
-                <span className="absolute top-3 right-3 rounded-full bg-slate-900/85 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-                  ${Number(category.pricePerKg || 0).toFixed(2)} / kg
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col p-6">
-                <h2 className="text-xl font-bold text-slate-900">
-                  {category.name}
-                </h2>
-                <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
-                  {category.description}
-                </p>
-
-                {Array.isArray(category.acceptedExamples) &&
-                  category.acceptedExamples.length > 0 && (
-                    <div className="mt-4">
-                      <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                        Accepted Examples
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {category.acceptedExamples.slice(0, 4).map((example) => (
-                          <span
-                            key={example}
-                            className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
-                          >
-                            {example}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                <div className="mt-6 flex items-center gap-2.5 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => openCategoryModal(category)}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                  >
-                    <Info className="h-4 w-4" aria-hidden="true" />
-                    <span>Guidelines</span>
-                  </button>
-                  <Link
-                    href={ctaHref}
-                    className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-emerald-600"
-                  >
-                    <span>{ctaLabel}</span>
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className="overflow-hidden rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs"
+              >
+                <div className="h-44 w-full animate-pulse rounded-xl bg-slate-200" />
+                <div className="mt-4 h-5 w-1/2 animate-pulse rounded bg-slate-200" />
+                <div className="mt-2 h-4 w-full animate-pulse rounded bg-slate-200" />
+                <div className="mt-1.5 h-4 w-3/4 animate-pulse rounded bg-slate-200" />
+                <div className="mt-5 flex gap-2">
+                  <div className="h-9 flex-1 animate-pulse rounded-xl bg-slate-200" />
+                  <div className="h-9 flex-1 animate-pulse rounded-xl bg-slate-200" />
                 </div>
               </div>
-            </article>
-          ))}
-        </div>
-      )}
+            ))}
+          </div>
+        ) : error ? (
+          <div
+            role="alert"
+            className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center"
+          >
+            <p className="text-sm font-medium text-red-800">{error}</p>
+            <button
+              type="button"
+              onClick={handleRetry}
+              className="mt-4 inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <span>Retry</span>
+            </button>
+          </div>
+        ) : filteredCategories.length === 0 ? (
+          <div className="rounded-2xl border border-slate-200/90 bg-white p-10 text-center shadow-xs">
+            <p className="text-base font-semibold text-slate-900">
+              No matching waste categories found
+            </p>
+            <p className="mt-1 text-sm text-slate-600">
+              {searchQuery
+                ? "Try clearing your search filter to view all active categories."
+                : "Active waste categories will appear here once configured by an administrator."}
+            </p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {filteredCategories.map((category) => (
+              <article
+                key={category._id}
+                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
+              >
+                <div className="relative h-52 w-full overflow-hidden bg-slate-100">
+                  <CategoryImage
+                    src={category.imageUrl}
+                    alt={category.name}
+                  />
+                  <span className="absolute top-3.5 right-3.5 rounded-full bg-brand-forest/95 px-3 py-1 text-xs font-semibold text-white shadow-xs backdrop-blur">
+                    ${Number(category.pricePerKg || 0).toFixed(2)} / kg
+                  </span>
+                </div>
+
+                <div className="flex flex-1 flex-col p-6">
+                  <h2 className="text-xl font-bold text-slate-900">
+                    {category.name}
+                  </h2>
+                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+                    {category.description}
+                  </p>
+
+                  {Array.isArray(category.acceptedExamples) &&
+                    category.acceptedExamples.length > 0 && (
+                      <div className="mt-4">
+                        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                          Accepted Examples
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {category.acceptedExamples
+                            .slice(0, 4)
+                            .map((example) => (
+                              <span
+                                key={example}
+                                className="rounded-lg bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand-forest"
+                              >
+                                {example}
+                              </span>
+                            ))}
+                        </div>
+                      </div>
+                    )}
+
+                  <div className="mt-auto flex items-center gap-2.5 pt-6">
+                    <button
+                      type="button"
+                      onClick={() => openCategoryModal(category)}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-emerald"
+                    >
+                      <Info className="h-4 w-4" aria-hidden="true" />
+                      <span>Guidelines</span>
+                    </button>
+                    <Link
+                      href={ctaHref}
+                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-emerald px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest focus-visible:outline-2 focus-visible:outline-brand-emerald"
+                    >
+                      <span>{ctaLabel}</span>
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </div>
 
       <dialog
         ref={dialogRef}
         closedby="any"
         aria-labelledby="category-modal-title"
         onClose={() => setSelectedCategory(null)}
-        className="m-auto w-[min(92vw,34rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-xl"
+        className="m-auto w-[min(92vw,34rem)] rounded-2xl border border-slate-200 bg-white p-0 text-slate-900 shadow-2xl"
       >
         {selectedCategory && (
           <div className="p-6 sm:p-7">
             <div className="flex items-start justify-between gap-4">
               <div>
-                <span className="inline-flex rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
+                <span className="inline-flex rounded-full bg-brand-tint px-3 py-0.5 text-xs font-semibold text-brand-forest">
                   ${Number(selectedCategory.pricePerKg || 0).toFixed(2)} / kg
                 </span>
                 <h1
@@ -349,7 +358,7 @@ export default function WasteCategoriesClient() {
                 type="button"
                 onClick={closeCategoryModal}
                 aria-label="Close category details"
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-emerald-600"
+                className="rounded-xl border border-slate-200 p-1.5 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-brand-emerald"
               >
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
@@ -372,7 +381,7 @@ export default function WasteCategoriesClient() {
                         className="flex items-center gap-2 text-sm text-slate-700"
                       >
                         <CheckCircle2
-                          className="h-4 w-4 shrink-0 text-emerald-600"
+                          className="h-4 w-4 shrink-0 text-brand-emerald"
                           aria-hidden="true"
                         />
                         <span>{item}</span>
@@ -383,8 +392,8 @@ export default function WasteCategoriesClient() {
               )}
 
             {selectedCategory.guidelines && (
-              <div className="mt-5 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
-                <h2 className="text-xs font-semibold tracking-wider text-emerald-900 uppercase">
+              <div className="mt-5 rounded-xl border border-emerald-200 bg-brand-tint/70 p-4">
+                <h2 className="text-xs font-semibold tracking-wider text-brand-forest uppercase">
                   Preparation Guidelines
                 </h2>
                 <p className="mt-1.5 text-sm leading-6 text-emerald-950">
@@ -397,14 +406,14 @@ export default function WasteCategoriesClient() {
               <button
                 type="button"
                 onClick={closeCategoryModal}
-                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+                className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
               >
                 Close
               </button>
               <Link
                 href={ctaHref}
                 onClick={closeCategoryModal}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-700"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white hover:bg-brand-forest"
               >
                 <span>{ctaLabel}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />

@@ -122,287 +122,409 @@ export default function ServicesClient() {
   }, [selectedAreaId, fetchCentersByArea]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-14 px-4 py-12 sm:px-6 lg:px-8">
-      <div className="max-w-3xl">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-800 uppercase">
-          <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-          Services &amp; Coverage
-        </span>
-        <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Pickup Services, Areas &amp; Recycling Centers
-        </h1>
-        <p className="mt-3 text-base leading-7 text-slate-600">
-          Every collection service reads live from EcoRoute&apos;s active waste
-          categories, covered pickup zones, and verified recycling facilities.
-        </p>
-      </div>
+    <div className="bg-background">
+      {/* Page Hero Band */}
+      <section className="border-b border-slate-200/80 bg-gradient-to-b from-emerald-50/80 via-white to-slate-50">
+        <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8 lg:py-16">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-white px-3.5 py-1 text-xs font-semibold tracking-wide text-brand-forest uppercase shadow-2xs">
+                <MapPin className="h-3.5 w-3.5 text-brand-emerald" aria-hidden="true" />
+                Services &amp; Coverage
+              </span>
+              <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl lg:text-5xl">
+                Pickup Services, Areas &amp; Recycling Centers
+              </h1>
+              <p className="mt-3 text-base leading-7 text-slate-600">
+                Every collection service reads live from EcoRoute&apos;s active
+                waste categories, covered pickup zones, and verified recycling
+                facilities.
+              </p>
+            </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 sm:flex-row"
-        >
-          <p className="text-sm font-medium text-red-800">{error}</p>
-          <button
-            type="button"
-            onClick={handleRetry}
-            className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
-          >
-            <RefreshCw className="h-4 w-4" aria-hidden="true" />
-            <span>Retry</span>
-          </button>
-        </div>
-      )}
-
-      {/* Active Waste Collection Services (Single Source of Truth: wasteCategories) */}
-      <section aria-labelledby="active-services-heading">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h2
-              id="active-services-heading"
-              className="text-2xl font-bold text-slate-900"
-            >
-              Active Waste Collection Services
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Doorstep collection rates per kilogram across active waste streams.
-            </p>
-          </div>
-          <Link
-            href="/waste-categories"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
-          >
-            <span>View full category guidelines</span>
-            <ArrowRight className="h-4 w-4" aria-hidden="true" />
-          </Link>
-        </div>
-
-        {loadingBase ? (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white p-5"
-              />
-            ))}
-          </div>
-        ) : (
-          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {categories.map((cat) => (
-              <div
-                key={cat._id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+            <div className="flex flex-wrap gap-2.5">
+              <a
+                href="#service-areas"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-emerald-300 hover:bg-brand-tint/50"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h3 className="text-base font-bold text-slate-900">
-                      {cat.name}
-                    </h3>
-                    <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-semibold text-emerald-800">
-                      ${Number(cat.pricePerKg || 0).toFixed(2)}/kg
-                    </span>
-                  </div>
-                  <p className="mt-2 line-clamp-2 text-sm text-slate-600">
-                    {cat.description}
-                  </p>
-                </div>
-                <Link
-                  href="/register"
-                  className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800 hover:underline"
-                >
-                  <span>Book {cat.name} pickup</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </div>
-            ))}
+                <MapPin className="h-4 w-4 text-brand-emerald" aria-hidden="true" />
+                <span>Service Areas</span>
+              </a>
+              <a
+                href="#recycling-centers"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+              >
+                <Building2 className="h-4 w-4" aria-hidden="true" />
+                <span>Recycling Centers</span>
+              </a>
+            </div>
           </div>
-        )}
+        </div>
       </section>
 
-      {/* Service Areas & Recycling Centers */}
-      <section aria-labelledby="centers-heading" className="space-y-6">
-        <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h2
-              id="centers-heading"
-              className="text-2xl font-bold text-slate-900"
-            >
-              Service Areas &amp; Recycling Centers
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Filter recycling facilities by active service area.
-            </p>
-          </div>
-
-          <div className="w-full md:w-64">
-            <label
-              htmlFor="area-filter-select"
-              className="block text-xs font-semibold tracking-wide text-slate-600 uppercase"
-            >
-              Filter by Service Area
-            </label>
-            <select
-              id="area-filter-select"
-              value={selectedAreaId}
-              onChange={(e) => handleSelectArea(e.target.value)}
-              className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
-            >
-              <option value="">All Service Areas</option>
-              {areas.map((area) => (
-                <option key={area._id} value={area._id}>
-                  {area.name} ({area.city})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-
-        {/* Area filter chips */}
-        {!loadingBase && areas.length > 0 && (
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Area quick filters">
+      <div className="mx-auto max-w-7xl space-y-16 px-4 py-12 sm:px-6 lg:px-8">
+        {error && (
+          <div
+            role="alert"
+            className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-red-200 bg-red-50 p-5 sm:flex-row"
+          >
+            <p className="text-sm font-medium text-red-800">{error}</p>
             <button
               type="button"
-              onClick={() => handleSelectArea("")}
-              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                selectedAreaId === ""
-                  ? "bg-emerald-600 text-white"
-                  : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
-              }`}
+              onClick={handleRetry}
+              className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-4 py-2 text-sm font-semibold text-white hover:bg-red-800"
             >
-              All Areas
+              <RefreshCw className="h-4 w-4" aria-hidden="true" />
+              <span>Retry</span>
             </button>
-            {areas.map((area) => {
-              const active = selectedAreaId === area._id;
-              return (
+          </div>
+        )}
+
+        {/* Active Waste Collection Services (Single Source of Truth: wasteCategories) */}
+        <section aria-labelledby="active-services-heading">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <h2
+                id="active-services-heading"
+                className="text-2xl font-bold text-slate-900"
+              >
+                Active Waste Collection Services
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Doorstep collection rates per kilogram across active waste
+                streams.
+              </p>
+            </div>
+            <Link
+              href="/waste-categories"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-forest hover:text-brand-emerald hover:underline"
+            >
+              <span>View full category guidelines</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          </div>
+
+          {loadingBase ? (
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-36 animate-pulse rounded-2xl border border-slate-200/90 bg-white p-5"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {categories.map((cat) => (
+                <div
+                  key={cat._id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-base font-bold text-slate-900">
+                        {cat.name}
+                      </h3>
+                      <span className="rounded-full bg-brand-tint px-3 py-0.5 text-xs font-semibold text-brand-forest">
+                        ${Number(cat.pricePerKg || 0).toFixed(2)}/kg
+                      </span>
+                    </div>
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+                      {cat.description}
+                    </p>
+                  </div>
+                  <Link
+                    href="/register"
+                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-emerald hover:text-brand-forest hover:underline"
+                  >
+                    <span>Book {cat.name} pickup</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+
+        {/* Active Service Areas */}
+        <section
+          id="service-areas"
+          aria-labelledby="areas-heading"
+          className="scroll-mt-24 space-y-6"
+        >
+          <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+            <div>
+              <h2
+                id="areas-heading"
+                className="text-2xl font-bold text-slate-900"
+              >
+                Active Service Areas
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Select a pickup zone to filter partnered recycling centers
+                below.
+              </p>
+            </div>
+
+            <div className="w-full md:w-64">
+              <label
+                htmlFor="area-filter-select"
+                className="block text-xs font-semibold tracking-wide text-slate-600 uppercase"
+              >
+                Filter by Service Area
+              </label>
+              <select
+                id="area-filter-select"
+                value={selectedAreaId}
+                onChange={(e) => handleSelectArea(e.target.value)}
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+              >
+                <option value="">All Service Areas</option>
+                {areas.map((area) => (
+                  <option key={area._id} value={area._id}>
+                    {area.name} ({area.city})
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {!loadingBase && areas.length > 0 && (
+            <>
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label="Area quick filters"
+              >
                 <button
-                  key={area._id}
                   type="button"
-                  onClick={() => handleSelectArea(area._id)}
-                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                    active
-                      ? "bg-emerald-600 text-white"
+                  onClick={() => handleSelectArea("")}
+                  className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                    selectedAreaId === ""
+                      ? "bg-brand-emerald text-white shadow-2xs"
                       : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
                   }`}
                 >
-                  {area.name}
-                  {Array.isArray(area.postalCodes) && area.postalCodes.length > 0
-                    ? ` · ${area.postalCodes.join(", ")}`
-                    : ""}
+                  All Areas ({areas.length})
                 </button>
-              );
-            })}
-          </div>
-        )}
+                {areas.map((area) => {
+                  const active = selectedAreaId === area._id;
+                  return (
+                    <button
+                      key={area._id}
+                      type="button"
+                      onClick={() => handleSelectArea(area._id)}
+                      className={`rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? "bg-brand-emerald text-white shadow-2xs"
+                          : "border border-slate-300 bg-white text-slate-700 hover:bg-slate-100"
+                      }`}
+                    >
+                      {area.name}
+                      {Array.isArray(area.postalCodes) &&
+                      area.postalCodes.length > 0
+                        ? ` · ${area.postalCodes.join(", ")}`
+                        : ""}
+                    </button>
+                  );
+                })}
+              </div>
 
-        {/* Recycling Centers Grid */}
-        {loadingCenters ? (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-56 animate-pulse rounded-2xl border border-slate-200 bg-white p-6"
-              />
-            ))}
-          </div>
-        ) : centers.length === 0 ? (
-          <div className="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs">
-            <p className="text-base font-semibold text-slate-900">
-              No active recycling centers found for this area
-            </p>
-            <p className="mt-1 text-sm text-slate-600">
-              Select &ldquo;All Areas&rdquo; to inspect every partnered
-              facility.
-            </p>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {centers.map((center) => (
-              <article
-                key={center._id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-6 shadow-xs"
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {areas.map((area) => {
+                  const isSelected = selectedAreaId === area._id;
+                  return (
+                    <div
+                      key={`card-${area._id}`}
+                      className={`rounded-2xl border p-5 shadow-xs transition-all ${
+                        isSelected
+                          ? "border-brand-emerald bg-brand-tint/40 ring-1 ring-brand-emerald/30"
+                          : "border-slate-200/90 bg-white hover:border-emerald-200"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-brand-forest">
+                            <MapPin className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <h3 className="text-base font-bold text-slate-900">
+                              {area.name}
+                            </h3>
+                            <p className="text-xs text-slate-500">{area.city}</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleSelectArea(isSelected ? "" : area._id)
+                          }
+                          className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-semibold text-brand-forest hover:bg-brand-tint"
+                        >
+                          {isSelected ? "Show All" : "Filter"}
+                        </button>
+                      </div>
+                      {Array.isArray(area.postalCodes) &&
+                        area.postalCodes.length > 0 && (
+                          <div className="mt-4 flex flex-wrap gap-1.5">
+                            {area.postalCodes.map((code) => (
+                              <span
+                                key={code}
+                                className="rounded-md bg-slate-100 px-2 py-0.5 font-mono text-xs text-slate-700"
+                              >
+                                {code}
+                              </span>
+                            ))}
+                          </div>
+                        )}
+                    </div>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </section>
+
+        {/* Partnered Recycling Centers */}
+        <section
+          id="recycling-centers"
+          aria-labelledby="centers-heading"
+          className="scroll-mt-24 space-y-6"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2
+                id="centers-heading"
+                className="text-2xl font-bold text-slate-900"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-700">
-                      <Building2 className="h-5 w-5" aria-hidden="true" />
-                    </div>
-                    {center.areaId && (
-                      <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
-                        {center.areaId.name}, {center.areaId.city}
-                      </span>
-                    )}
-                  </div>
+                Partnered Recycling Centers
+              </h2>
+              <p className="mt-1 text-sm text-slate-600">
+                Certified facilities receiving, weighing, and sorting collected
+                materials.
+              </p>
+            </div>
+            {selectedAreaId && (
+              <button
+                type="button"
+                onClick={() => handleSelectArea("")}
+                className="rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+              >
+                Clear Area Filter
+              </button>
+            )}
+          </div>
 
-                  <h3 className="mt-4 text-lg font-bold text-slate-900">
-                    {center.name}
-                  </h3>
+          {loadingCenters ? (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div
+                  key={i}
+                  className="h-56 animate-pulse rounded-2xl border border-slate-200/90 bg-white p-6"
+                />
+              ))}
+            </div>
+          ) : centers.length === 0 ? (
+            <div className="rounded-2xl border border-slate-200/90 bg-white p-10 text-center shadow-xs">
+              <p className="text-base font-semibold text-slate-900">
+                No active recycling centers found for this area
+              </p>
+              <p className="mt-1 text-sm text-slate-600">
+                Select &ldquo;All Areas&rdquo; to inspect every partnered
+                facility.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {centers.map((center) => (
+                <article
+                  key={center._id}
+                  className="flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-tint text-brand-forest">
+                        <Building2 className="h-5 w-5" aria-hidden="true" />
+                      </div>
+                      {center.areaId && (
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700">
+                          {center.areaId.name}, {center.areaId.city}
+                        </span>
+                      )}
+                    </div>
 
-                  <dl className="mt-3 space-y-2 text-sm text-slate-600">
-                    <div className="flex items-start gap-2">
-                      <MapPin
-                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
-                        aria-hidden="true"
-                      />
-                      <dd>{center.address}</dd>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Clock
-                        className="h-4 w-4 shrink-0 text-emerald-600"
-                        aria-hidden="true"
-                      />
-                      <dd>
-                        {center.operatingHours || "Sat-Thu, 9:00 AM - 6:00 PM"}
-                      </dd>
-                    </div>
-                    {center.contactPhone && (
-                      <div className="flex items-center gap-2">
-                        <Phone
-                          className="h-4 w-4 shrink-0 text-emerald-600"
+                    <h3 className="mt-4 text-lg font-bold text-slate-900">
+                      {center.name}
+                    </h3>
+
+                    <dl className="mt-3 space-y-2.5 text-sm text-slate-600">
+                      <div className="flex items-start gap-2.5">
+                        <MapPin
+                          className="mt-0.5 h-4 w-4 shrink-0 text-brand-emerald"
                           aria-hidden="true"
                         />
-                        <dd>{center.contactPhone}</dd>
+                        <dd>{center.address}</dd>
                       </div>
-                    )}
-                    {center.capacityKgPerDay > 0 && (
-                      <div className="flex items-center gap-2">
-                        <Recycle
-                          className="h-4 w-4 shrink-0 text-emerald-600"
+                      <div className="flex items-center gap-2.5">
+                        <Clock
+                          className="h-4 w-4 shrink-0 text-brand-emerald"
                           aria-hidden="true"
                         />
                         <dd>
-                          Daily capacity:{" "}
-                          <span className="font-medium text-slate-800">
-                            {center.capacityKgPerDay.toLocaleString()} kg/day
-                          </span>
+                          {center.operatingHours ||
+                            "Sat-Thu, 9:00 AM - 6:00 PM"}
                         </dd>
                       </div>
-                    )}
-                  </dl>
-                </div>
+                      {center.contactPhone && (
+                        <div className="flex items-center gap-2.5">
+                          <Phone
+                            className="h-4 w-4 shrink-0 text-brand-emerald"
+                            aria-hidden="true"
+                          />
+                          <dd>{center.contactPhone}</dd>
+                        </div>
+                      )}
+                      {center.capacityKgPerDay > 0 && (
+                        <div className="flex items-center gap-2.5">
+                          <Recycle
+                            className="h-4 w-4 shrink-0 text-brand-emerald"
+                            aria-hidden="true"
+                          />
+                          <dd>
+                            Daily capacity:{" "}
+                            <span className="font-semibold text-slate-800">
+                              {center.capacityKgPerDay.toLocaleString()} kg/day
+                            </span>
+                          </dd>
+                        </div>
+                      )}
+                    </dl>
+                  </div>
 
-                {Array.isArray(center.acceptedCategories) &&
-                  center.acceptedCategories.length > 0 && (
-                    <div className="mt-5 border-t border-slate-100 pt-4">
-                      <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                        Supported Categories
-                      </p>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {center.acceptedCategories.map((cat) => (
-                          <span
-                            key={cat._id || cat.name}
-                            className="rounded-md bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
-                          >
-                            {cat.name}
-                          </span>
-                        ))}
+                  {Array.isArray(center.acceptedCategories) &&
+                    center.acceptedCategories.length > 0 && (
+                      <div className="mt-5 border-t border-slate-100 pt-4">
+                        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                          Supported Categories
+                        </p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {center.acceptedCategories.map((cat) => (
+                            <span
+                              key={cat._id || cat.name}
+                              className="rounded-lg bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand-forest"
+                            >
+                              {cat.name}
+                            </span>
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  )}
-              </article>
-            ))}
-          </div>
-        )}
-      </section>
+                    )}
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
