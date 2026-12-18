@@ -79,8 +79,7 @@ const STARTER_CATEGORIES = [
     description:
       "Clean recyclable plastics including bottles, containers, and packaging.",
     pricePerKg: 1.5,
-    imageUrl:
-      "https://res.cloudinary.com/demo/image/upload/v1/ecoroute/plastic-waste.jpg",
+    imageUrl: "/categories/plastic.png",
     acceptedExamples: ["PET bottles", "HDPE jugs", "Food tubs", "Plastic crates"],
     guidelines: "Rinse containers and flatten bottles before pickup.",
     isActive: true,
@@ -91,8 +90,7 @@ const STARTER_CATEGORIES = [
     description:
       "Dry paper, office documents, newspapers, and corrugated cardboard.",
     pricePerKg: 1.0,
-    imageUrl:
-      "https://res.cloudinary.com/demo/image/upload/v1/ecoroute/paper-waste.jpg",
+    imageUrl: "/categories/paper.png",
     acceptedExamples: [
       "Cardboard boxes",
       "Newspapers",
@@ -108,8 +106,7 @@ const STARTER_CATEGORIES = [
     description:
       "Discarded electronics, cables, batteries, and small household appliances.",
     pricePerKg: 4.5,
-    imageUrl:
-      "https://res.cloudinary.com/demo/image/upload/v1/ecoroute/ewaste.jpg",
+    imageUrl: "/categories/e-waste.png",
     acceptedExamples: [
       "Old laptops",
       "Mobile phones",
@@ -125,8 +122,7 @@ const STARTER_CATEGORIES = [
     description:
       "Compostable kitchen scraps, garden trimmings, and biodegradable waste.",
     pricePerKg: 0.75,
-    imageUrl:
-      "https://res.cloudinary.com/demo/image/upload/v1/ecoroute/organic-waste.jpg",
+    imageUrl: "/categories/organic.png",
     acceptedExamples: [
       "Fruit peels",
       "Vegetable scraps",
@@ -142,8 +138,7 @@ const STARTER_CATEGORIES = [
     description:
       "Clear and colored glass bottles and jars sorted safely for recycling.",
     pricePerKg: 1.25,
-    imageUrl:
-      "https://res.cloudinary.com/demo/image/upload/v1/ecoroute/glass-waste.jpg",
+    imageUrl: "/categories/glass.png",
     acceptedExamples: ["Glass bottles", "Jam jars", "Beverage containers"],
     guidelines: "Rinse jars, remove metal lids, and pack safely to prevent breakage.",
     isActive: true,
@@ -154,8 +149,7 @@ const STARTER_CATEGORIES = [
     description:
       "Scrap aluminum, tin cans, steel items, and non-hazardous household metals.",
     pricePerKg: 3.0,
-    imageUrl:
-      "https://res.cloudinary.com/demo/image/upload/v1/ecoroute/metal-waste.jpg",
+    imageUrl: "/categories/metal.png",
     acceptedExamples: [
       "Aluminum cans",
       "Tin food cans",

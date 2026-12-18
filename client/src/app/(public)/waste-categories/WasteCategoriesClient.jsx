@@ -14,12 +14,24 @@ import {
 } from "lucide-react";
 import apiFetch from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
+import {
+  getDefaultCategoryImage,
+  resolveCategoryImageUrl,
+} from "@/lib/category-images";
 import { getDashboardPathByRole } from "@/lib/role-redirect";
 
-function CategoryImage({ src, alt }) {
-  const [failed, setFailed] = useState(false);
+function CategoryImage({ src, fallbackSrc, alt }) {
+  const [primaryFailed, setPrimaryFailed] = useState(false);
+  const [fallbackFailed, setFallbackFailed] = useState(false);
 
-  if (!src || failed) {
+  const activeSrc =
+    !primaryFailed && src
+      ? src
+      : !fallbackFailed && fallbackSrc && fallbackSrc !== src
+        ? fallbackSrc
+        : "";
+
+  if (!activeSrc) {
     return (
       <div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-emerald-50 to-teal-100 text-brand-forest">
         <Recycle className="h-12 w-12" aria-hidden="true" />
@@ -29,13 +41,19 @@ function CategoryImage({ src, alt }) {
 
   return (
     <Image
-      src={src}
+      src={activeSrc}
       alt={alt}
       fill
       unoptimized
       sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
       className="object-cover transition-transform duration-300 group-hover:scale-105"
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (!primaryFailed && src) {
+          setPrimaryFailed(true);
+        } else {
+          setFallbackFailed(true);
+        }
+      }}
     />
   );
 }
@@ -265,71 +283,77 @@ export default function WasteCategoriesClient() {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {filteredCategories.map((category) => (
-              <article
-                key={category._id}
-                className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
-              >
-                <div className="relative h-52 w-full overflow-hidden bg-slate-100">
-                  <CategoryImage
-                    key={category.imageUrl || category._id}
-                    src={category.imageUrl}
-                    alt={category.name}
-                  />
-                  <span className="absolute top-3.5 right-3.5 rounded-full bg-brand-forest/95 px-3 py-1 text-xs font-semibold text-white shadow-xs backdrop-blur">
-                    ${Number(category.pricePerKg || 0).toFixed(2)} / kg
-                  </span>
-                </div>
+            {filteredCategories.map((category) => {
+              const resolvedImage = resolveCategoryImageUrl(category);
+              const defaultImage = getDefaultCategoryImage(category);
 
-                <div className="flex flex-1 flex-col p-6">
-                  <h2 className="text-xl font-bold text-slate-900">
-                    {category.name}
-                  </h2>
-                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
-                    {category.description}
-                  </p>
-
-                  {Array.isArray(category.acceptedExamples) &&
-                    category.acceptedExamples.length > 0 && (
-                      <div className="mt-4">
-                        <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
-                          Accepted Examples
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {category.acceptedExamples
-                            .slice(0, 4)
-                            .map((example) => (
-                              <span
-                                key={example}
-                                className="rounded-lg bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand-forest"
-                              >
-                                {example}
-                              </span>
-                            ))}
-                        </div>
-                      </div>
-                    )}
-
-                  <div className="mt-auto flex items-center gap-2.5 pt-6">
-                    <button
-                      type="button"
-                      onClick={() => openCategoryModal(category)}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-emerald"
-                    >
-                      <Info className="h-4 w-4" aria-hidden="true" />
-                      <span>Guidelines</span>
-                    </button>
-                    <Link
-                      href={ctaHref}
-                      className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-emerald px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest focus-visible:outline-2 focus-visible:outline-brand-emerald"
-                    >
-                      <span>{ctaLabel}</span>
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
+              return (
+                <article
+                  key={category._id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
+                >
+                  <div className="relative h-52 w-full overflow-hidden bg-slate-100">
+                    <CategoryImage
+                      key={resolvedImage || category._id}
+                      src={resolvedImage}
+                      fallbackSrc={defaultImage}
+                      alt={category.name}
+                    />
+                    <span className="absolute top-3.5 right-3.5 rounded-full bg-brand-forest/95 px-3 py-1 text-xs font-semibold text-white shadow-xs backdrop-blur">
+                      ${Number(category.pricePerKg || 0).toFixed(2)} / kg
+                    </span>
                   </div>
-                </div>
-              </article>
-            ))}
+
+                  <div className="flex flex-1 flex-col p-6">
+                    <h2 className="text-xl font-bold text-slate-900">
+                      {category.name}
+                    </h2>
+                    <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">
+                      {category.description}
+                    </p>
+
+                    {Array.isArray(category.acceptedExamples) &&
+                      category.acceptedExamples.length > 0 && (
+                        <div className="mt-4">
+                          <p className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
+                            Accepted Examples
+                          </p>
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            {category.acceptedExamples
+                              .slice(0, 4)
+                              .map((example) => (
+                                <span
+                                  key={example}
+                                  className="rounded-lg bg-brand-tint px-2.5 py-1 text-xs font-medium text-brand-forest"
+                                >
+                                  {example}
+                                </span>
+                              ))}
+                          </div>
+                        </div>
+                      )}
+
+                    <div className="mt-auto flex items-center gap-2.5 pt-6">
+                      <button
+                        type="button"
+                        onClick={() => openCategoryModal(category)}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-brand-emerald"
+                      >
+                        <Info className="h-4 w-4" aria-hidden="true" />
+                        <span>Guidelines</span>
+                      </button>
+                      <Link
+                        href={ctaHref}
+                        className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-emerald px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-brand-forest focus-visible:outline-2 focus-visible:outline-brand-emerald"
+                      >
+                        <span>{ctaLabel}</span>
+                        <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                      </Link>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         )}
       </div>

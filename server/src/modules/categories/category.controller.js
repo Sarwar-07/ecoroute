@@ -17,7 +17,13 @@ const createCategorySchema = z.object({
   pricePerKg: z.coerce
     .number()
     .min(0, "Price per kg must be 0 or greater"),
-  imageUrl: z.string().trim().url("A valid imageUrl is required"),
+  imageUrl: z
+    .string()
+    .trim()
+    .refine(
+      (val) => /^https?:\/\/.+/i.test(val) || /^\/[a-zA-Z0-9/._-]+$/.test(val),
+      "A valid imageUrl or local image path is required"
+    ),
   imagePublicId: z.string().trim().optional().default(""),
   acceptedExamples: z.array(z.string().trim().min(1)).optional().default([]),
   guidelines: z.string().trim().optional().default(""),
