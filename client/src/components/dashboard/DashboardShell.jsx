@@ -57,7 +57,7 @@ function DashboardShellContent({
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <div className="flex w-full max-w-none items-center justify-between gap-4 px-4 py-3 lg:px-8">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -169,8 +169,8 @@ function DashboardShellContent({
         )}
       </header>
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-6 px-4 py-8 sm:px-6 lg:px-8">
-        <aside className="hidden w-60 shrink-0 lg:block">
+      <div className="flex w-full max-w-none flex-1 gap-6 px-4 py-8 lg:px-8">
+        <aside className="hidden w-56 shrink-0 lg:block">
           <nav
             aria-label={portalLabel}
             className="sticky top-24 rounded-2xl border border-slate-200 bg-white p-3 shadow-xs"
@@ -200,7 +200,7 @@ function DashboardShellContent({
           </nav>
         </aside>
 
-        <main className="min-w-0 flex-1">{children}</main>
+        <main className="min-w-0 w-full max-w-none flex-1">{children}</main>
       </div>
     </div>
   );

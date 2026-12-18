@@ -298,9 +298,9 @@ export default function AdminPickupsPage() {
             tabIndex={0}
             role="region"
             aria-labelledby="admin-pickups-caption"
-            className="max-h-[580px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
+            className="max-h-[580px] overflow-x-auto overflow-y-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[1040px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[760px] border-separate border-spacing-0 text-left text-sm lg:min-w-0">
               <caption id="admin-pickups-caption" className="sr-only">
                 All platform pickup requests
               </caption>
@@ -308,43 +308,43 @@ export default function AdminPickupsPage() {
                 <tr>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5"
+                    className="border-b border-slate-200 py-3 pr-3 pl-4"
                   >
-                    Request # &amp; Customer
+                    Request &amp; Customer
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Categories &amp; Fee
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Area &amp; Schedule
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
-                    Request Status
+                    Status
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
                     Payment
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-4 py-3.5"
+                    className="border-b border-slate-200 px-3 py-3"
                   >
-                    Approve &amp; Assign Operator
+                    Operator
                   </th>
                   <th
                     scope="col"
-                    className="border-b border-slate-200 px-6 py-3.5 text-right"
+                    className="border-b border-slate-200 py-3 pr-4 pl-3 text-right"
                   >
                     Actions
                   </th>
@@ -366,18 +366,20 @@ export default function AdminPickupsPage() {
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
                         scope="row"
-                        className="px-6 py-4 font-semibold whitespace-nowrap text-slate-900"
+                        className="py-3.5 pr-3 pl-4 align-top font-semibold text-slate-900"
                       >
                         <p className="font-mono text-xs text-emerald-700">
                           {pickup.requestNumber || pickup._id.slice(-8)}
                         </p>
-                        <p className="mt-0.5">{pickup.customerName}</p>
-                        <p className="text-xs font-normal text-slate-500">
+                        <p className="mt-0.5 break-words">
+                          {pickup.customerName}
+                        </p>
+                        <p className="text-xs font-normal break-all text-slate-500">
                           {pickup.customerEmail}
                         </p>
                       </th>
-                      <td className="px-4 py-4 text-slate-700">
-                        <p className="font-medium text-slate-900">
+                      <td className="px-3 py-3.5 align-top text-slate-700">
+                        <p className="font-medium break-words text-slate-900">
                           {getPickupCategoryLabel(pickup)}
                         </p>
                         <p className="text-xs text-slate-500">
@@ -390,29 +392,31 @@ export default function AdminPickupsPage() {
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-4 text-slate-600">
-                        <p className="font-medium text-slate-800">
+                      <td className="px-3 py-3.5 align-top text-slate-600">
+                        <p className="font-medium break-words text-slate-800">
                           {pickup.areaId?.name || "—"}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs break-words text-slate-500">
                           {formatPickupDate(
                             pickup.scheduledDate || pickup.pickupDate
-                          )}{" "}
-                          · {pickup.scheduledTimeSlot || pickup.timeSlot}
+                          )}
+                        </p>
+                        <p className="text-xs break-words text-slate-500">
+                          {pickup.scheduledTimeSlot || pickup.timeSlot}
                         </p>
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <StatusBadge status={status} />
                         {status === "REJECTED" && pickup.rejectionReason && (
-                          <p className="mt-1 max-w-[180px] truncate text-xs text-rose-700">
+                          <p className="mt-1 max-w-[160px] text-xs break-words text-rose-700">
                             {pickup.rejectionReason}
                           </p>
                         )}
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <PaymentBadge paymentStatus={payment} />
                       </td>
-                      <td className="px-4 py-4 whitespace-nowrap">
+                      <td className="px-3 py-3.5 align-top">
                         <select
                           aria-label={`Assign operator for ${pickup.requestNumber || pickup.customerName}`}
                           disabled={!canAssign || isBusy}
@@ -420,7 +424,7 @@ export default function AdminPickupsPage() {
                           onChange={(e) =>
                             handleApproveAndAssign(pickup._id, e.target.value)
                           }
-                          className="w-48 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                          className="w-36 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 xl:w-44"
                         >
                           <option value="">
                             {operators.length === 0
@@ -436,14 +440,14 @@ export default function AdminPickupsPage() {
                           ))}
                         </select>
                       </td>
-                      <td className="px-6 py-4 text-right whitespace-nowrap">
-                        <div className="inline-flex items-center justify-end gap-2">
+                      <td className="py-3.5 pr-4 pl-3 text-right align-top">
+                        <div className="flex flex-wrap items-center justify-end gap-1.5">
                           {canReject && (
                             <button
                               type="button"
                               disabled={isBusy}
                               onClick={() => openRejectDialog(pickup)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                             >
                               <Ban className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>Reject</span>
@@ -454,7 +458,7 @@ export default function AdminPickupsPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => openCancelDialog(pickup)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                             >
                               <XCircle
                                 className="h-3.5 w-3.5"
