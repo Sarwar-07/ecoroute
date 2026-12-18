@@ -4,6 +4,13 @@ import { betterAuth } from "better-auth";
 import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { nextCookies } from "better-auth/next-js";
 
+try {
+  dns.setDefaultResultOrder?.("ipv4first");
+  dns.setServers(["8.8.8.8", "1.1.1.1"]);
+} catch {
+  // Ignore DNS override failures on restricted environments
+}
+
 const globalForAuth = globalThis;
 
 function getMongoClientAndDb() {
@@ -12,14 +19,6 @@ function getMongoClientAndDb() {
 
   if (!uri) {
     throw new Error("MONGODB_URI is not configured in client environment");
-  }
-
-  if (uri.startsWith("mongodb+srv://")) {
-    try {
-      dns.setServers(["8.8.8.8", "1.1.1.1"]);
-    } catch {
-      // Ignore DNS override failures on restricted environments
-    }
   }
 
   if (!globalForAuth.__ecoRouteMongoClient) {
