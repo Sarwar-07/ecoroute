@@ -3,6 +3,10 @@ import cors from "cors";
 import env from "./config/env.js";
 import errorHandler from "./middlewares/errorHandler.js";
 import userRoutes from "./modules/users/user.routes.js";
+import uploadRoutes from "./modules/uploads/upload.route.js";
+import categoryRoutes from "./modules/categories/category.route.js";
+import areaRoutes from "./modules/areas/area.route.js";
+import recyclingCenterRoutes from "./modules/recyclingCenters/recyclingCenter.route.js";
 
 const app = express();
 
@@ -19,7 +23,7 @@ app.use(
 // Example:
 // app.post("/api/webhooks/stripe", express.raw({ type: "application/json" }), stripeWebhookController);
 
-app.use(express.json());
+app.use(express.json({ limit: "10mb" }));
 app.use(express.urlencoded({ extended: true }));
 
 app.get("/", (req, res) => {
@@ -40,6 +44,10 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/users", userRoutes);
+app.use("/api/uploads", uploadRoutes);
+app.use("/api/categories", categoryRoutes);
+app.use("/api/areas", areaRoutes);
+app.use("/api/recycling-centers", recyclingCenterRoutes);
 
 // 404 Not Found handler
 app.use((req, res) => {

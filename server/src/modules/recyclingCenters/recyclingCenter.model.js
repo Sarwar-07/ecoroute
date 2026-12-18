@@ -37,6 +37,11 @@ const recyclingCenterSchema = new mongoose.Schema(
       default: 0,
       min: 0,
     },
+    operatingHours: {
+      type: String,
+      default: "Sat-Thu, 9:00 AM - 6:00 PM",
+      trim: true,
+    },
     isActive: {
       type: Boolean,
       default: true,

@@ -13,6 +13,12 @@ export const errorHandler = (err, req, res, next) => {
     statusCode = 400;
     message = "Validation failed";
     errors = err.issues || err.errors;
+  } else if (err.name === "MulterError") {
+    statusCode = 400;
+    message =
+      err.code === "LIMIT_FILE_SIZE"
+        ? "Uploaded file exceeds the 5MB size limit"
+        : err.message || "File upload failed";
   } else if (err.name === "ValidationError") {
     statusCode = 400;
     message = "Database validation failed";
