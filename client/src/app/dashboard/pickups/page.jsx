@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { CalendarPlus, Loader2, RefreshCw, XCircle } from "lucide-react";
+import { useRouter, useSearchParams } from "next/navigation";
+import {
+  CalendarPlus,
+  CreditCard,
+  Loader2,
+  RefreshCw,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import {
@@ -19,14 +26,33 @@ const FILTER_TABS = [
   { key: "cancelled", label: "Cancelled" },
 ];
 
-export default function MyPickupsPage() {
+function PickupsSkeleton() {
+  return (
+    <div className="space-y-6">
+      <div className="h-12 w-64 animate-pulse rounded-xl bg-slate-200" />
+      <div className="h-10 w-96 animate-pulse rounded-full bg-slate-200" />
+      <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-6">
+        {Array.from({ length: 4 }).map((_, i) => (
+          <div key={i} className="h-14 animate-pulse rounded-xl bg-slate-100" />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function MyPickupsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
   const [pickups, setPickups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activeTab, setActiveTab] = useState("all");
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
+  const [payingId, setPayingId] = useState(null);
   const dialogRef = useRef(null);
+  const handledPaymentRef = useRef("");
 
   const handleRetry = async () => {
     try {
@@ -66,6 +92,67 @@ export default function MyPickupsPage() {
       active = false;
     };
   }, []);
+
+  // Verify Stripe Checkout return status when redirected back from Stripe
+  useEffect(() => {
+    const paymentState = searchParams.get("payment");
+    const sessionId = searchParams.get("session_id");
+    if (!paymentState) return;
+
+    const handleKey = `${paymentState}:${sessionId || ""}`;
+    if (handledPaymentRef.current === handleKey) return;
+    handledPaymentRef.current = handleKey;
+
+    if (paymentState === "cancelled") {
+      toast.info("Payment was cancelled. You can complete payment anytime.");
+      router.replace("/dashboard/pickups", { scroll: false });
+      return;
+    }
+
+    if (paymentState === "success" && sessionId) {
+      let active = true;
+
+      apiFetch(
+        `/api/payments/verify-session?sessionId=${encodeURIComponent(sessionId)}`
+      )
+        .then(async (verifyData) => {
+          if (!active) return;
+          if (verifyData?.paid) {
+            const refreshed = await apiFetch("/api/pickups/my");
+            if (active) {
+              setPickups(
+                Array.isArray(refreshed?.pickups) ? refreshed.pickups : []
+              );
+              toast.success(
+                "Payment verified! Your pickup has been confirmed."
+              );
+            }
+          } else {
+            toast.info(
+              "Payment is still processing. Refresh shortly to check status."
+            );
+          }
+        })
+        .catch((err) => {
+          if (active) {
+            toast.error(
+              err?.message || "Could not verify payment session automatically."
+            );
+          }
+        })
+        .finally(() => {
+          if (active) {
+            router.replace("/dashboard/pickups", { scroll: false });
+          }
+        });
+
+      return () => {
+        active = false;
+      };
+    }
+
+    return undefined;
+  }, [searchParams, router]);
 
   // Light-dismiss fallback for browsers lacking <dialog closedby="any">
   useEffect(() => {
@@ -125,6 +212,27 @@ export default function MyPickupsPage() {
     return pickups.filter((p) => p.status === activeTab);
   }, [pickups, activeTab]);
 
+  const handlePayNow = async (pickup) => {
+    try {
+      setPayingId(pickup._id);
+      const data = await apiFetch("/api/payments/create-checkout-session", {
+        method: "POST",
+        body: { pickupId: pickup._id },
+      });
+
+      if (!data?.url) {
+        toast.error("Stripe checkout URL was not returned.");
+        setPayingId(null);
+        return;
+      }
+
+      window.location.assign(data.url);
+    } catch (err) {
+      toast.error(err?.message || "Could not start Stripe Checkout.");
+      setPayingId(null);
+    }
+  };
+
   const openCancelDialog = (pickup) => {
     setCancelTarget(pickup);
     const dialog = dialogRef.current;
@@ -174,8 +282,8 @@ export default function MyPickupsPage() {
             My Pickups
           </h1>
           <p className="mt-1 text-sm text-slate-600">
-            Review every pickup request, payment state, and cancel eligible
-            pending requests.
+            Review every pickup request, pay invoices via Stripe, and cancel
+            eligible pending requests.
           </p>
         </div>
 
@@ -267,7 +375,7 @@ export default function MyPickupsPage() {
             aria-labelledby="my-pickups-caption"
             className="max-h-[540px] overflow-auto focus-visible:outline-2 focus-visible:outline-emerald-600"
           >
-            <table className="w-full min-w-[780px] border-separate border-spacing-0 text-left text-sm">
+            <table className="w-full min-w-[820px] border-separate border-spacing-0 text-left text-sm">
               <caption id="my-pickups-caption" className="sr-only">
                 Customer pickup request history
               </caption>
@@ -319,9 +427,14 @@ export default function MyPickupsPage() {
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredPickups.map((pickup) => {
+                  const canPay =
+                    pickup.paymentStatus === "unpaid" &&
+                    pickup.status !== "cancelled";
                   const canCancel =
                     pickup.status === "pending" &&
                     pickup.paymentStatus !== "paid";
+                  const isPaying = payingId === pickup._id;
+
                   return (
                     <tr key={pickup._id} className="hover:bg-slate-50/80">
                       <th
@@ -357,18 +470,46 @@ export default function MyPickupsPage() {
                         <PaymentBadge paymentStatus={pickup.paymentStatus} />
                       </td>
                       <td className="px-6 py-4 text-right whitespace-nowrap">
-                        {canCancel ? (
-                          <button
-                            type="button"
-                            onClick={() => openCancelDialog(pickup)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100"
-                          >
-                            <XCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                            <span>Cancel</span>
-                          </button>
-                        ) : (
-                          <span className="text-xs text-slate-400">—</span>
-                        )}
+                        <div className="inline-flex items-center justify-end gap-2">
+                          {canPay && (
+                            <button
+                              type="button"
+                              disabled={isPaying}
+                              onClick={() => handlePayNow(pickup)}
+                              className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-700 disabled:opacity-60"
+                            >
+                              {isPaying ? (
+                                <Loader2
+                                  className="h-3.5 w-3.5 animate-spin"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <CreditCard
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span>{isPaying ? "Redirecting..." : "Pay Now"}</span>
+                            </button>
+                          )}
+                          {canCancel && (
+                            <button
+                              type="button"
+                              disabled={isPaying}
+                              onClick={() => openCancelDialog(pickup)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 transition-colors hover:bg-red-100 disabled:opacity-60"
+                            >
+                              <XCircle
+                                className="h-3.5 w-3.5"
+                                aria-hidden="true"
+                              />
+                              <span>Cancel</span>
+                            </button>
+                          )}
+                          {!canPay && !canCancel && (
+                            <span className="text-xs text-slate-400">—</span>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -432,5 +573,13 @@ export default function MyPickupsPage() {
         )}
       </dialog>
     </div>
+  );
+}
+
+export default function MyPickupsPage() {
+  return (
+    <Suspense fallback={<PickupsSkeleton />}>
+      <MyPickupsContent />
+    </Suspense>
   );
 }

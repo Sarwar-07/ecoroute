@@ -100,6 +100,14 @@ const pickupSchema = new mongoose.Schema(
       type: String,
       default: null,
     },
+    stripePaymentIntentId: {
+      type: String,
+      default: null,
+    },
+    paidAt: {
+      type: Date,
+      default: null,
+    },
   },
   {
     timestamps: true,
