@@ -285,7 +285,7 @@ function MyPickupsContent() {
         actions={
           <Link
             href="/dashboard/schedule"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
             <span>New Pickup</span>
@@ -350,7 +350,7 @@ function MyPickupsContent() {
         </div>
       )}
 
-      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-emerald-950/5">
         {loading ? (
           <div className="space-y-3 p-6">
             {Array.from({ length: 4 }).map((_, i) => (

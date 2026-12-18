@@ -11,6 +11,7 @@ import apiFetch from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 import { getRoleLabel } from "@/lib/role-redirect";
 import UserAvatar from "@/components/shared/UserAvatar";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 
 const ALLOWED_IMAGE_TYPES = new Set([
   "image/jpeg",
@@ -245,14 +246,11 @@ export default function ProfileSettingsView() {
 
   return (
     <div className="max-w-2xl space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          My Profile
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Manage your profile photo, display name, and contact details.
-        </p>
-      </div>
+      <DashboardPageHeader
+        eyebrow={`${getRoleLabel(displayRole)} Account`}
+        title="My Profile"
+        description="Manage your profile photo, display name, and contact details."
+      />
 
       {error && (
         <div

@@ -323,7 +323,7 @@ export default function AdminCategoriesPage() {
           <button
             type="button"
             onClick={openCreateForm}
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
             <span>Add Category</span>
@@ -582,7 +582,7 @@ export default function AdminCategoriesPage() {
             return (
               <article
                 key={cat._id}
-                className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs"
+                className="flex flex-col justify-between rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm shadow-emerald-950/5"
               >
                 <div>
                   <div className="flex items-start justify-between gap-3">

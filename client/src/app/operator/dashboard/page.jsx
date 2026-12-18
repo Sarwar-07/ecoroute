@@ -354,7 +354,7 @@ export default function OperatorDashboardPage() {
           <>
             <Link
               href="/operator/recycling"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
             >
               <Recycle className="h-4 w-4" aria-hidden="true" />
               <span>Recycling Queue ({stats.paid})</span>
@@ -363,7 +363,7 @@ export default function OperatorDashboardPage() {
               type="button"
               onClick={handleRefresh}
               disabled={loading}
-              className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/15 disabled:opacity-60"
             >
               <RefreshCw
                 className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -400,7 +400,7 @@ export default function OperatorDashboardPage() {
               return (
                 <div
                   key={card.label}
-                  className={`rounded-2xl border border-slate-200/90 border-t-2 ${card.topBorder} bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md`}
+                  className={`rounded-2xl border border-emerald-950/10 border-t-2 ${card.topBorder} bg-white p-5 shadow-sm shadow-emerald-950/5 transition-all hover:-translate-y-0.5 hover:shadow-md`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -446,7 +446,7 @@ export default function OperatorDashboardPage() {
         })}
       </div>
 
-      <div className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+      <div className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-emerald-950/5">
         {loading ? (
           <div className="space-y-3 p-6">
             {Array.from({ length: 4 }).map((_, i) => (

@@ -8,6 +8,7 @@ import { z } from "zod";
 import { CalendarPlus, Loader2, Plus, RefreshCw, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 
 const TIME_SLOTS = [
   "09:00 AM - 12:00 PM",
@@ -212,15 +213,11 @@ export default function SchedulePickupPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Schedule a Pickup
-        </h1>
-        <p className="mt-1 text-sm text-slate-600">
-          Add one or more waste categories, choose your service area, and submit
-          your preferred pickup window.
-        </p>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Customer Portal"
+        title="Schedule a Pickup"
+        description="Add one or more waste categories, choose your service area, and submit your preferred pickup window."
+      />
 
       {optionsError && (
         <div

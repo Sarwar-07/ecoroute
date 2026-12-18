@@ -135,7 +135,7 @@ export default function AdminOverviewPage() {
             type="button"
             onClick={handleRetry}
             disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-2xs transition-colors hover:border-emerald-200 hover:bg-brand-tint/50 hover:text-brand-forest disabled:opacity-60"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-emerald-950 shadow-sm transition-colors hover:bg-emerald-50 disabled:opacity-60"
           >
             <RefreshCw
               className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
@@ -171,7 +171,7 @@ export default function AdminOverviewPage() {
               return (
                 <div
                   key={card.label}
-                  className={`rounded-2xl border border-slate-200/90 border-t-2 ${card.topBorder} bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md`}
+                  className={`rounded-2xl border border-emerald-950/10 border-t-2 ${card.topBorder} bg-white p-5 shadow-sm shadow-emerald-950/5 transition-all hover:-translate-y-0.5 hover:shadow-md`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -191,7 +191,7 @@ export default function AdminOverviewPage() {
             })}
       </section>
 
-      <section className="rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs">
+      <section className="rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm shadow-emerald-950/5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-lg font-bold text-slate-900">
@@ -252,7 +252,7 @@ export default function AdminOverviewPage() {
           <Link
             key={tile.href}
             href={tile.href}
-            className="group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
+            className="group flex flex-col justify-between rounded-2xl border border-emerald-950/10 bg-white p-5 shadow-sm shadow-emerald-950/5 transition-all hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-md"
           >
             <div>
               <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-forest">

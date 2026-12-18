@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
+import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
 
 const areaSchema = z.object({
   name: z.string().trim().min(2, "Area name is required"),
@@ -336,27 +337,25 @@ export default function AdminLocationsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Service Areas &amp; Recycling Centers
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Configure covered pickup zones and partnered recycling facilities.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          onClick={activeTab === "areas" ? openCreateArea : openCreateCenter}
-          className="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-xs hover:bg-emerald-700"
-        >
-          <Plus className="h-4 w-4" aria-hidden="true" />
-          <span>
-            {activeTab === "areas" ? "Add Service Area" : "Add Recycling Center"}
-          </span>
-        </button>
-      </div>
+      <DashboardPageHeader
+        eyebrow="Admin Console"
+        title="Service Areas & Recycling Centers"
+        description="Configure covered pickup zones and partnered recycling facilities."
+        actions={
+          <button
+            type="button"
+            onClick={activeTab === "areas" ? openCreateArea : openCreateCenter}
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>
+              {activeTab === "areas"
+                ? "Add Service Area"
+                : "Add Recycling Center"}
+            </span>
+          </button>
+        }
+      />
 
       {/* Switch Tabs */}
       <div role="tablist" aria-label="Locations sections" className="flex gap-2">

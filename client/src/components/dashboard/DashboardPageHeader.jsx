@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import EcoSurfaceBackground from "@/components/EcoSurfaceBackground";
 
 export default function DashboardPageHeader({
   eyebrow,
@@ -10,32 +11,32 @@ export default function DashboardPageHeader({
   actions,
 }) {
   return (
-    <div className="relative overflow-hidden rounded-2xl border border-emerald-200/70 bg-gradient-to-r from-white via-white to-emerald-50/70 p-5 shadow-xs sm:p-6">
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-12 -right-12 h-36 w-36 rounded-full bg-emerald-200/25 blur-2xl"
-      />
-      <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <EcoSurfaceBackground
+      variant="dark"
+      className="rounded-2xl border border-emerald-200/15 shadow-md shadow-emerald-950/15"
+      contentClassName="p-5 sm:p-6"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           {backHref && (
             <Link
               href={backHref}
-              className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 transition-colors hover:text-brand-forest"
+              className="mb-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300 transition-colors hover:text-white"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{backLabel}</span>
             </Link>
           )}
           {eyebrow && (
-            <p className="inline-flex items-center rounded-full border border-emerald-200/80 bg-emerald-50/90 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-brand-forest uppercase">
+            <p className="inline-flex items-center rounded-full border border-emerald-300/25 bg-emerald-400/15 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-emerald-200 uppercase">
               {eyebrow}
             </p>
           )}
-          <h1 className="mt-2 text-2xl font-bold tracking-tight text-slate-900">
+          <h1 className="mt-2 text-2xl font-bold tracking-tight text-white sm:text-[1.7rem]">
             {title}
           </h1>
           {description && (
-            <p className="mt-1 text-sm text-slate-600">{description}</p>
+            <p className="mt-1 text-sm text-emerald-50/75">{description}</p>
           )}
         </div>
         {actions && (
@@ -44,6 +45,6 @@ export default function DashboardPageHeader({
           </div>
         )}
       </div>
-    </div>
+    </EcoSurfaceBackground>
   );
 }

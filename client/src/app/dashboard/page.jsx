@@ -136,7 +136,7 @@ export default function CustomerDashboardPage() {
         actions={
           <Link
             href="/dashboard/schedule"
-            className="inline-flex items-center gap-2 rounded-xl bg-brand-emerald px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
           >
             <CalendarPlus className="h-4 w-4" aria-hidden="true" />
             <span>Schedule Pickup</span>
@@ -178,7 +178,7 @@ export default function CustomerDashboardPage() {
               return (
                 <div
                   key={card.label}
-                  className={`rounded-2xl border border-slate-200/90 border-t-2 ${card.topBorder} bg-white p-5 shadow-xs transition-all hover:-translate-y-0.5 hover:shadow-md`}
+                  className={`rounded-2xl border border-emerald-950/10 border-t-2 ${card.topBorder} bg-white p-5 shadow-sm shadow-emerald-950/5 transition-all hover:-translate-y-0.5 hover:shadow-md`}
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold tracking-wide text-slate-500 uppercase">
@@ -199,7 +199,7 @@ export default function CustomerDashboardPage() {
       </section>
 
       {/* Recent Requests Table */}
-      <section className="rounded-2xl border border-slate-200/90 bg-white shadow-xs">
+      <section className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-emerald-950/5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
           <div>
             <h2 className="text-lg font-bold text-slate-900">

@@ -15,12 +15,12 @@ export default function EcoSurfaceBackground({
       ? "opacity-[0.09] blur-[2px] mix-blend-soft-light"
       : "opacity-[0.13] blur-[2px] mix-blend-soft-light"
     : subtle
-      ? "opacity-[0.16] blur-[3px]"
+      ? "opacity-[0.28] blur-[2px]"
       : "opacity-[0.34] blur-[2px]";
   const lightWashClass = subtle
-    ? "bg-gradient-to-b from-[#f6fcf9]/82 via-[#eff8f3]/78 to-[#f8fcfb]/86"
+    ? "bg-gradient-to-b from-[#eefaf3]/72 via-[#e6f5ed]/65 to-[#f3fbf7]/75"
     : "bg-gradient-to-b from-[#f4fbf7]/68 via-[#ebf6f0]/58 to-[#f7fbf9]/70";
-  const strokeOpacity = subtle ? "0.08" : "0.12";
+  const strokeOpacity = subtle ? "0.11" : "0.12";
   const darkContourOpacity = subtle ? "0.06" : "0.10";
   const darkRouteOpacity = subtle ? "0.08" : "0.14";
   const darkBotanicalOpacity = subtle ? "0.05" : "0.09";
@@ -215,13 +215,13 @@ export default function EcoSurfaceBackground({
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full blur-3xl ${
-              subtle ? "bg-emerald-200/18" : "bg-emerald-200/25"
+              subtle ? "bg-emerald-200/24" : "bg-emerald-200/25"
             }`}
           />
           <div
             aria-hidden="true"
             className={`pointer-events-none absolute bottom-0 left-1/5 h-80 w-80 rounded-full blur-3xl ${
-              subtle ? "bg-teal-100/22" : "bg-teal-100/35"
+              subtle ? "bg-teal-100/28" : "bg-teal-100/35"
             }`}
           />
 
