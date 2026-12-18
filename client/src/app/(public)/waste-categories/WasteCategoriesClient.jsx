@@ -272,6 +272,7 @@ export default function WasteCategoriesClient() {
               >
                 <div className="relative h-52 w-full overflow-hidden bg-slate-100">
                   <CategoryImage
+                    key={category.imageUrl || category._id}
                     src={category.imageUrl}
                     alt={category.name}
                   />

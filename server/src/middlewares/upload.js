@@ -4,8 +4,6 @@ const ALLOWED_IMAGE_MIME_TYPES = new Set([
   "image/jpeg",
   "image/png",
   "image/webp",
-  "image/gif",
-  "image/avif",
 ]);
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
@@ -20,7 +18,7 @@ export const upload = multer({
   fileFilter: (req, file, cb) => {
     if (!ALLOWED_IMAGE_MIME_TYPES.has(file.mimetype)) {
       const err = new Error(
-        "Unsupported image type. Allowed formats: JPEG, PNG, WebP, GIF, AVIF."
+        "Unsupported image type. Allowed formats: JPG, PNG, WebP."
       );
       err.statusCode = 400;
       cb(err, false);

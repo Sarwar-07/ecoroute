@@ -29,6 +29,7 @@ export function sanitizeUser(doc) {
     name: doc.name || "",
     email: doc.email || "",
     phone: doc.phone || "",
+    image: doc.image || "",
     role: doc.role || "customer",
     isActive: doc.isActive !== false,
     emailVerified: Boolean(doc.emailVerified),
@@ -85,7 +86,7 @@ export async function findUsersByIds(ids = []) {
   return map;
 }
 
-export async function updateMyProfile(userId, { name, phone }) {
+export async function updateMyProfile(userId, { name, phone, image }) {
   const query = buildUserIdQuery(userId);
   if (!query) {
     throw createHttpError(400, "Invalid user ID");
@@ -94,12 +95,22 @@ export async function updateMyProfile(userId, { name, phone }) {
   await connectDB();
   const usersCollection = mongoose.connection.db.collection("user");
 
+  const updates = {
+    updatedAt: new Date(),
+  };
+
+  if (name !== undefined) {
+    updates.name = name;
+  }
+  if (phone !== undefined) {
+    updates.phone = phone;
+  }
+  if (image !== undefined) {
+    updates.image = image;
+  }
+
   await usersCollection.updateOne(query, {
-    $set: {
-      name,
-      phone,
-      updatedAt: new Date(),
-    },
+    $set: updates,
   });
 
   const updated = await usersCollection.findOne(query, {

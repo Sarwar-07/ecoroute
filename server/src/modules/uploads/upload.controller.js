@@ -6,6 +6,7 @@ export async function uploadImage(req, res, next) {
       file: req.file,
       imageBase64: req.body?.imageBase64,
       folder: req.body?.folder,
+      userRole: req.user?.role,
     });
 
     return res.status(201).json({

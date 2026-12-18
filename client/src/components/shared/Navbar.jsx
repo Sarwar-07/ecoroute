@@ -10,12 +10,14 @@ import {
   LogIn,
   LogOut,
   Menu,
+  User,
   UserPlus,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { signOut, useSession } from "@/lib/auth-client";
 import { getDashboardPathByRole, getRoleLabel } from "@/lib/role-redirect";
+import UserAvatar from "@/components/shared/UserAvatar";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -24,13 +26,10 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
 ];
 
-function getUserInitials(user) {
-  const source = (user?.name || user?.email || "ER").trim();
-  const parts = source.split(/\s+/).filter(Boolean);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return source.slice(0, 2).toUpperCase();
+function getProfilePathByRole(role) {
+  if (role === "admin") return "/admin/dashboard/profile";
+  if (role === "operator") return "/operator/profile";
+  return "/dashboard/profile";
 }
 
 export default function Navbar() {
@@ -274,9 +273,7 @@ export default function Navbar() {
                   onKeyDown={handleTriggerKeyDown}
                   className="inline-flex items-center gap-2.5 rounded-full border border-slate-200 bg-white py-1 pr-3 pl-1.5 text-sm font-medium text-slate-800 shadow-xs transition-colors hover:border-emerald-300 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
                 >
-                  <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-forest text-xs font-bold text-white">
-                    {getUserInitials(user)}
-                  </span>
+                  <UserAvatar user={user} sizeClass="h-7 w-7" textClass="text-xs" />
                   <span className="max-w-[120px] truncate text-xs font-semibold text-slate-900">
                     {user.name || user.email}
                   </span>
@@ -327,6 +324,16 @@ export default function Navbar() {
                     >
                       <LayoutDashboard className="h-4 w-4" aria-hidden="true" />
                       <span>Go to Dashboard</span>
+                    </Link>
+
+                    <Link
+                      href={getProfilePathByRole(user.role)}
+                      role="menuitem"
+                      onClick={() => closeAccountMenu()}
+                      className="flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-brand-tint hover:text-brand-forest focus-visible:bg-brand-tint focus-visible:text-brand-forest focus-visible:outline-none"
+                    >
+                      <User className="h-4 w-4" aria-hidden="true" />
+                      <span>My Profile</span>
                     </Link>
 
                     <hr aria-hidden="true" className="my-1 border-slate-100" />
@@ -421,9 +428,11 @@ export default function Navbar() {
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between rounded-xl bg-slate-50 px-3 py-2.5 text-xs">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-forest text-[11px] font-bold text-white">
-                      {getUserInitials(user)}
-                    </span>
+                    <UserAvatar
+                      user={user}
+                      sizeClass="h-7 w-7"
+                      textClass="text-[11px]"
+                    />
                     <span className="truncate font-semibold text-slate-800">
                       {user.name || user.email}
                     </span>

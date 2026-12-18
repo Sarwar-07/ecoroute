@@ -8,6 +8,7 @@ import { ExternalLink, LogOut, Menu, X } from "lucide-react";
 import { toast } from "sonner";
 import { signOut } from "@/lib/auth-client";
 import { getRoleLabel } from "@/lib/role-redirect";
+import UserAvatar from "@/components/shared/UserAvatar";
 
 function DashboardShellContent({
   portalLabel,
@@ -99,7 +100,12 @@ function DashboardShellContent({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs md:inline-flex">
+            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 py-1 pr-3 pl-1.5 text-xs md:inline-flex">
+              <UserAvatar
+                user={user}
+                sizeClass="h-6 w-6"
+                textClass="text-[10px]"
+              />
               <span className="max-w-[160px] truncate font-semibold text-slate-800">
                 {user.name || user.email}
               </span>

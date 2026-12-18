@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   MapPin,
   Tags,
+  User,
   Users,
 } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
@@ -22,6 +23,7 @@ const ADMIN_LINKS = [
     icon: MapPin,
   },
   { href: "/admin/dashboard/users", label: "Users", icon: Users },
+  { href: "/admin/dashboard/profile", label: "Profile", icon: User },
 ];
 
 export default function AdminDashboardLayout({ children }) {

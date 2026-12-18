@@ -19,6 +19,13 @@ import {
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
 const categorySchema = z.object({
   name: z.string().trim().min(2, "Category name must be at least 2 characters"),
   description: z
@@ -178,7 +185,18 @@ export default function AdminCategoriesPage() {
 
   const handleImageFileUpload = async (event) => {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      toast.error("Unsupported file type. Allowed: JPG, PNG, WebP.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error("Image file must be 5MB or smaller.");
+      return;
+    }
 
     try {
       setUploadingImage(true);
@@ -186,7 +204,7 @@ export default function AdminCategoriesPage() {
       formData.append("image", file);
       formData.append("folder", "ecoroute/categories");
 
-      const res = await apiFetch("/api/uploads/image", {
+      const res = await apiFetch("/api/upload/image", {
         method: "POST",
         body: formData,
       });
@@ -198,7 +216,6 @@ export default function AdminCategoriesPage() {
       toast.error(err?.message || "Image upload failed.");
     } finally {
       setUploadingImage(false);
-      event.target.value = "";
     }
   };
 
@@ -425,7 +442,7 @@ export default function AdminCategoriesPage() {
                   </span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     onChange={handleImageFileUpload}
                     disabled={uploadingImage}
                     className="sr-only"
@@ -438,9 +455,26 @@ export default function AdminCategoriesPage() {
                 </p>
               )}
               {currentImageUrl && (
-                <p className="mt-1 truncate text-xs text-emerald-700">
-                  Preview URL ready: {currentImageUrl}
-                </p>
+                <div className="mt-2.5 flex items-center gap-3 rounded-xl border border-emerald-200/80 bg-brand-tint/40 p-2.5">
+                  <div className="relative h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                    <Image
+                      src={currentImageUrl}
+                      alt="Category preview"
+                      fill
+                      unoptimized
+                      sizes="80px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-semibold text-brand-forest">
+                      Uploaded Image Preview
+                    </p>
+                    <p className="truncate text-xs text-slate-600">
+                      {currentImageUrl}
+                    </p>
+                  </div>
+                </div>
               )}
             </div>
 

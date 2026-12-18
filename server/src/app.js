@@ -45,6 +45,7 @@ app.get("/api/health", (req, res) => {
 });
 
 app.use("/api/users", userRoutes);
+app.use("/api/upload", uploadRoutes);
 app.use("/api/uploads", uploadRoutes);
 app.use("/api/categories", categoryRoutes);
 app.use("/api/areas", areaRoutes);

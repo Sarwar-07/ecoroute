@@ -82,6 +82,7 @@ export const verifyJWT = async (req, res, next) => {
       email: user.email,
       name: user.name || "",
       phone: user.phone || "",
+      image: user.image || "",
       role: user.role || "customer",
       isActive: user.isActive !== false,
     };

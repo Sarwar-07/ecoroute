@@ -6,20 +6,38 @@ import {
   updateUserStatus,
 } from "./user.service.js";
 
-const updateProfileSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Full name must be at least 2 characters")
-    .max(80, "Full name cannot exceed 80 characters"),
-  phone: z
-    .string()
-    .trim()
-    .refine(
-      (val) => val === "" || /^[+\d\s()-]{7,24}$/.test(val),
-      "Please enter a valid phone number"
-    ),
-});
+const updateProfileSchema = z
+  .object({
+    name: z
+      .string()
+      .trim()
+      .min(2, "Full name must be at least 2 characters")
+      .max(80, "Full name cannot exceed 80 characters")
+      .optional(),
+    phone: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === "" || /^[+\d\s()-]{7,24}$/.test(val),
+        "Please enter a valid phone number"
+      )
+      .optional(),
+    image: z
+      .string()
+      .trim()
+      .refine(
+        (val) => val === "" || /^https?:\/\/.+/i.test(val),
+        "Please enter a valid image URL"
+      )
+      .optional(),
+  })
+  .refine(
+    (data) =>
+      data.name !== undefined ||
+      data.phone !== undefined ||
+      data.image !== undefined,
+    { message: "At least one profile field must be provided" }
+  );
 
 const roleFilterSchema = z.enum(["admin", "operator", "customer"]);
 

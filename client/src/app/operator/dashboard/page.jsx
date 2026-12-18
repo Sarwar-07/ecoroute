@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -13,6 +14,7 @@ import {
   Scale,
   Truck,
   Upload,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
@@ -25,6 +27,13 @@ import {
   PaymentBadge,
   StatusBadge,
 } from "@/components/dashboard/PickupBadges";
+
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const TABS = [
   { key: "ALL", label: "All Assigned" },
@@ -194,13 +203,25 @@ export default function OperatorDashboardPage() {
 
   const handleProofUpload = async (event) => {
     const file = event.target.files?.[0];
+    event.target.value = "";
     if (!file) return;
+
+    if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+      toast.error("Unsupported file type. Allowed: JPG, PNG, WebP.");
+      return;
+    }
+
+    if (file.size > MAX_IMAGE_BYTES) {
+      toast.error("Proof image must be 5MB or smaller.");
+      return;
+    }
+
     try {
       setUploadingProof(true);
       const formData = new FormData();
       formData.append("image", file);
-      formData.append("folder", "ecoroute/collections");
-      const res = await apiFetch("/api/uploads/image", {
+      formData.append("folder", "ecoroute/proofs");
+      const res = await apiFetch("/api/upload/image", {
         method: "POST",
         body: formData,
       });
@@ -210,7 +231,6 @@ export default function OperatorDashboardPage() {
       toast.error(err?.message || "Proof image upload failed.");
     } finally {
       setUploadingProof(false);
-      event.target.value = "";
     }
   };
 
@@ -759,16 +779,36 @@ export default function OperatorDashboardPage() {
                   </span>
                   <input
                     type="file"
-                    accept="image/*"
+                    accept="image/jpeg,image/png,image/webp"
                     onChange={handleProofUpload}
                     disabled={uploadingProof}
                     className="sr-only"
                   />
                 </label>
                 {collectionProofUrl && (
-                  <span className="truncate text-xs text-emerald-700">
-                    Uploaded: {collectionProofUrl}
-                  </span>
+                  <div className="flex min-w-0 flex-1 items-center gap-2.5 rounded-xl border border-emerald-200 bg-brand-tint/40 p-1.5">
+                    <div className="relative h-10 w-14 shrink-0 overflow-hidden rounded-lg bg-slate-100">
+                      <Image
+                        src={collectionProofUrl}
+                        alt="Collection proof preview"
+                        fill
+                        unoptimized
+                        sizes="56px"
+                        className="object-cover"
+                      />
+                    </div>
+                    <span className="min-w-0 flex-1 truncate text-xs font-medium text-brand-forest">
+                      Proof uploaded
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCollectionProofUrl("")}
+                      aria-label="Remove proof image"
+                      className="rounded-lg p-1 text-slate-500 hover:bg-white hover:text-slate-800"
+                    >
+                      <X className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
                 )}
               </div>
             </div>

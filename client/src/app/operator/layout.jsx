@@ -2,13 +2,14 @@
 
 import { useEffect } from "react";
 import { useRouter } from "next/navigation";
-import { Recycle, Truck } from "lucide-react";
+import { Recycle, Truck, User } from "lucide-react";
 import { useSession } from "@/lib/auth-client";
 import DashboardShell from "@/components/dashboard/DashboardShell";
 
 const OPERATOR_LINKS = [
   { href: "/operator/dashboard", label: "Assigned Pickups", icon: Truck },
   { href: "/operator/recycling", label: "Recycling Queue", icon: Recycle },
+  { href: "/operator/profile", label: "Profile", icon: User },
 ];
 
 export default function OperatorLayout({ children }) {
