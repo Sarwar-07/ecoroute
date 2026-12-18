@@ -296,7 +296,7 @@ export default function HomePage() {
       {/* 5-Step How It Works */}
       <section
         aria-labelledby="how-it-works-heading"
-        className="border-y border-emerald-900/5 bg-white/60 py-16 backdrop-blur-2xs lg:py-20"
+        className="border-y border-emerald-900/10 py-16 lg:py-20"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
@@ -326,7 +326,7 @@ export default function HomePage() {
               return (
                 <div
                   key={step.step}
-                  className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-2xs transition-all hover:border-emerald-200 hover:shadow-sm"
+                  className="flex flex-col rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs transition-all hover:border-emerald-200 hover:shadow-md"
                 >
                   <div className="flex items-center justify-between">
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white text-brand-emerald shadow-2xs ring-1 ring-slate-200/80">

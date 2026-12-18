@@ -24,8 +24,11 @@ export default function EcoSurfaceBackground({
             src={bgImage}
             alt=""
             fill
+            unoptimized
             sizes="100vw"
-            className="scale-105 object-cover opacity-[0.10] blur-md"
+            className={`scale-105 object-cover blur-[2px] ${
+              isDark ? "opacity-[0.22]" : "opacity-[0.34]"
+            }`}
           />
         </div>
       )}
@@ -35,22 +38,22 @@ export default function EcoSurfaceBackground({
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#065f46]/92 via-[#064e3b]/90 to-[#053f30]/95"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#065f46]/84 via-[#064e3b]/80 to-[#053f30]/88"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-[#34d399]/12 blur-3xl"
+            className="pointer-events-none absolute -top-20 right-0 h-72 w-72 rounded-full bg-[#34d399]/14 blur-3xl"
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 -left-16 h-64 w-64 rounded-full bg-[#a7f3d0]/10 blur-3xl"
+            className="pointer-events-none absolute bottom-0 -left-16 h-64 w-64 rounded-full bg-[#a7f3d0]/12 blur-3xl"
           />
         </>
       ) : (
         <>
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#f4fbf7]/90 via-[#ebf6f0]/85 to-[#f7fbf9]/92"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-b from-[#f4fbf7]/68 via-[#ebf6f0]/58 to-[#f7fbf9]/70"
           />
           <div
             aria-hidden="true"
@@ -58,7 +61,7 @@ export default function EcoSurfaceBackground({
           />
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-0 left-1/5 h-80 w-80 rounded-full bg-teal-100/40 blur-3xl"
+            className="pointer-events-none absolute bottom-0 left-1/5 h-80 w-80 rounded-full bg-teal-100/35 blur-3xl"
           />
         </>
       )}
@@ -68,26 +71,27 @@ export default function EcoSurfaceBackground({
         aria-hidden="true"
         viewBox="0 0 1440 720"
         preserveAspectRatio="none"
-        className={`pointer-events-none absolute inset-0 h-full w-full ${
-          isDark ? "opacity-[0.10]" : "opacity-[0.055]"
-        }`}
+        className="pointer-events-none absolute inset-0 h-full w-full"
       >
         <path
           d="M-80 140 C 260 240, 560 40, 940 160 C 1200 240, 1340 110, 1520 150"
           fill="none"
           stroke={isDark ? "#a7f3d0" : "#059669"}
+          strokeOpacity={isDark ? "0.14" : "0.12"}
           strokeWidth="1.5"
         />
         <path
           d="M-60 360 C 300 250, 620 470, 980 340 C 1220 250, 1360 390, 1520 330"
           fill="none"
           stroke={isDark ? "#a7f3d0" : "#059669"}
+          strokeOpacity={isDark ? "0.14" : "0.12"}
           strokeWidth="1.5"
         />
         <path
           d="M-80 580 C 240 480, 580 680, 960 550 C 1220 460, 1360 600, 1520 540"
           fill="none"
           stroke={isDark ? "#a7f3d0" : "#059669"}
+          strokeOpacity={isDark ? "0.14" : "0.12"}
           strokeWidth="1.25"
         />
       </svg>
