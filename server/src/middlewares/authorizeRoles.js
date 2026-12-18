@@ -1,11 +1,20 @@
-// Placeholder middleware for role-based access control ("customer", "operator", "admin").
 export const authorizeRoles = (...allowedRoles) => {
   return (req, res, next) => {
-    void allowedRoles;
-    return res.status(501).json({
-      success: false,
-      message: "authorizeRoles middleware is not implemented yet.",
-    });
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: "Unauthorized",
+      });
+    }
+
+    if (!allowedRoles.includes(req.user.role)) {
+      return res.status(403).json({
+        success: false,
+        message: "Forbidden: insufficient role permissions",
+      });
+    }
+
+    return next();
   };
 };
 

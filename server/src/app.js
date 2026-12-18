@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import env from "./config/env.js";
 import errorHandler from "./middlewares/errorHandler.js";
+import userRoutes from "./modules/users/user.routes.js";
 
 const app = express();
 
@@ -37,6 +38,8 @@ app.get("/api/health", (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use("/api/users", userRoutes);
 
 // 404 Not Found handler
 app.use((req, res) => {
