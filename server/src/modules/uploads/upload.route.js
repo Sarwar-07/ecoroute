@@ -9,7 +9,7 @@ const router = Router();
 router.post(
   "/image",
   verifyJWT,
-  authorizeRoles("admin"),
+  authorizeRoles("admin", "operator"),
   upload.single("image"),
   uploadImage
 );

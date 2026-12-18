@@ -10,6 +10,7 @@ import areaRoutes from "./modules/areas/area.route.js";
 import recyclingCenterRoutes from "./modules/recyclingCenters/recyclingCenter.route.js";
 import pickupRoutes from "./modules/pickups/pickup.route.js";
 import paymentRoutes from "./modules/payments/payment.route.js";
+import notificationRoutes from "./modules/notifications/notification.route.js";
 
 const app = express();
 
@@ -50,6 +51,7 @@ app.use("/api/areas", areaRoutes);
 app.use("/api/recycling-centers", recyclingCenterRoutes);
 app.use("/api/pickups", pickupRoutes);
 app.use("/api/payments", paymentRoutes);
+app.use("/api/notifications", notificationRoutes);
 
 // 404 Not Found handler
 app.use((req, res) => {

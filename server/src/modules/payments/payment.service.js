@@ -3,6 +3,10 @@ import connectDB from "../../config/db.js";
 import env from "../../config/env.js";
 import { getStripe } from "../../config/stripe.js";
 import Pickup from "../pickups/pickup.model.js";
+import {
+  notifyAdmins,
+  notifySafely,
+} from "../notifications/notification.service.js";
 import Transaction from "./transaction.model.js";
 
 function createHttpError(statusCode, message) {
@@ -35,6 +39,9 @@ export async function markPickupPaidFromSession(session) {
     return null;
   }
 
+  const wasAlreadyPaid =
+    pickup.paymentStatus === "PAID" && pickup.requestStatus === "PAID";
+
   const paymentIntentId =
     typeof session.payment_intent === "string"
       ? session.payment_intent
@@ -43,7 +50,7 @@ export async function markPickupPaidFromSession(session) {
   const amount =
     session.amount_total != null
       ? Number((Number(session.amount_total) / 100).toFixed(2))
-      : Number(pickup.estimatedAmount || 0);
+      : Number(pickup.finalFee || 0);
 
   const now = new Date();
 
@@ -57,8 +64,9 @@ export async function markPickupPaidFromSession(session) {
           amount,
           currency: session.currency || "usd",
           stripePaymentIntentId: paymentIntentId,
-          status: "paid",
+          status: "PAID",
           paidAt: now,
+          failureReason: "",
         },
         $setOnInsert: {
           stripeSessionId: session.id,
@@ -77,8 +85,13 @@ export async function markPickupPaidFromSession(session) {
   }
 
   let changed = false;
-  if (pickup.paymentStatus !== "paid") {
-    pickup.paymentStatus = "paid";
+  if (pickup.paymentStatus !== "PAID") {
+    pickup.paymentStatus = "PAID";
+    changed = true;
+  }
+  if (pickup.requestStatus !== "PAID") {
+    pickup.requestStatus = "PAID";
+    pickup.status = "PAID";
     changed = true;
   }
   if (pickup.stripeSessionId !== session.id) {
@@ -93,31 +106,93 @@ export async function markPickupPaidFromSession(session) {
     pickup.paidAt = now;
     changed = true;
   }
-  if (pickup.status === "pending") {
-    pickup.status = "confirmed";
-    changed = true;
-  }
 
   if (changed) {
     await pickup.save();
   }
 
+  if (!wasAlreadyPaid) {
+    const label = pickup.requestNumber || pickup._id.toString();
+    await Promise.all([
+      notifySafely({
+        recipientId: pickup.customerId,
+        role: "customer",
+        title: "Payment Confirmed",
+        message: `Payment of $${amount.toFixed(2)} for request ${label} has been verified.`,
+        type: "PAYMENT_PAID",
+        relatedRequestId: pickup._id,
+      }),
+      pickup.assignedOperatorId
+        ? notifySafely({
+            recipientId: pickup.assignedOperatorId,
+            role: "operator",
+            title: "Request Ready for Recycling",
+            message: `Request ${label} is PAID and ready for material sorting.`,
+            type: "PAYMENT_PAID",
+            relatedRequestId: pickup._id,
+          })
+        : Promise.resolve(),
+      notifyAdmins({
+        title: "Payment Received",
+        message: `Verified Stripe payment of $${amount.toFixed(2)} received for ${label}.`,
+        type: "PAYMENT_PAID",
+        relatedRequestId: pickup._id,
+      }),
+    ]);
+  }
+
   return Pickup.findById(pickup._id)
     .populate("categoryId", "name slug pricePerKg imageUrl")
+    .populate("items.categoryId", "name slug pricePerKg imageUrl")
+    .populate("items.recyclingCenterId", "name address operatingHours")
     .populate("areaId", "name city postalCodes")
     .populate("centerId", "name address operatingHours")
     .lean();
 }
 
-export async function markSessionFailed(session) {
+export async function markSessionFailed(
+  session,
+  failureReason = "Payment expired or failed"
+) {
   if (!session?.id) return null;
   await connectDB();
 
-  return Transaction.findOneAndUpdate(
-    { stripeSessionId: session.id, status: { $ne: "paid" } },
-    { $set: { status: "failed" } },
+  const tx = await Transaction.findOneAndUpdate(
+    { stripeSessionId: session.id, status: { $ne: "PAID" } },
+    { $set: { status: "FAILED", failureReason } },
     { new: true }
   ).lean();
+
+  const metadataPickupId = session?.metadata?.pickupId;
+  let pickup = null;
+  if (metadataPickupId && mongoose.Types.ObjectId.isValid(metadataPickupId)) {
+    pickup = await Pickup.findById(metadataPickupId);
+  }
+  if (!pickup) {
+    pickup = await Pickup.findOne({ stripeSessionId: session.id });
+  }
+
+  if (pickup && pickup.paymentStatus !== "PAID") {
+    pickup.paymentStatus = "FAILED";
+    // Keep requestStatus as AWAITING_PAYMENT so the customer can retry payment
+    if (pickup.requestStatus !== "AWAITING_PAYMENT") {
+      pickup.requestStatus = "AWAITING_PAYMENT";
+      pickup.status = "AWAITING_PAYMENT";
+    }
+    await pickup.save();
+
+    const label = pickup.requestNumber || pickup._id.toString();
+    await notifySafely({
+      recipientId: pickup.customerId,
+      role: "customer",
+      title: "Payment Failed",
+      message: `Payment for request ${label} failed or expired. You can retry checkout anytime.`,
+      type: "PAYMENT_FAILED",
+      relatedRequestId: pickup._id,
+    });
+  }
+
+  return tx;
 }
 
 export async function createCheckoutSession({ pickupId, user }) {
@@ -140,17 +215,20 @@ export async function createCheckoutSession({ pickupId, user }) {
     );
   }
 
-  if (pickup.paymentStatus === "paid") {
-    throw createHttpError(400, "This pickup has already been paid");
+  if (pickup.requestStatus !== "AWAITING_PAYMENT") {
+    throw createHttpError(
+      400,
+      `Payment is only available when requestStatus is AWAITING_PAYMENT (current: ${pickup.requestStatus})`
+    );
   }
 
-  if (pickup.status === "cancelled") {
-    throw createHttpError(400, "Cancelled pickups cannot be paid");
+  if (pickup.paymentStatus === "PAID") {
+    throw createHttpError(400, "This pickup has already been paid");
   }
 
   const existingPaidTx = await Transaction.findOne({
     pickupId: pickup._id,
-    status: "paid",
+    status: "PAID",
   }).lean();
 
   if (existingPaidTx) {
@@ -160,11 +238,18 @@ export async function createCheckoutSession({ pickupId, user }) {
     );
   }
 
-  const unitAmount = Math.round(Number(pickup.estimatedAmount || 0) * 100);
+  if (pickup.finalFee === null || pickup.finalFee === undefined) {
+    throw createHttpError(
+      400,
+      "Final fee has not been calculated yet from actual collected weights"
+    );
+  }
+
+  const unitAmount = Math.round(Number(pickup.finalFee) * 100);
   if (!Number.isFinite(unitAmount) || unitAmount < 50) {
     throw createHttpError(
       400,
-      "Pickup estimated amount must be at least $0.50 for Stripe Checkout"
+      "Pickup final fee must be at least $0.50 for Stripe Checkout"
     );
   }
 
@@ -176,6 +261,7 @@ export async function createCheckoutSession({ pickupId, user }) {
 
   const categoryName =
     pickup.categoryId?.name || pickup.categoryName || "Waste Collection";
+  const label = pickup.requestNumber || pickup._id.toString();
 
   const stripeClient = getStripe();
   const session = await stripeClient.checkout.sessions.create({
@@ -189,14 +275,15 @@ export async function createCheckoutSession({ pickupId, user }) {
           currency: "usd",
           unit_amount: unitAmount,
           product_data: {
-            name: `EcoRoute Pickup — ${categoryName}`,
-            description: `Est. ${Number(pickup.estimatedWeightKg).toFixed(1)} kg waste collection`,
+            name: `EcoRoute Invoice (${label}) — ${categoryName}`,
+            description: `Verified final fee based on collected waste weights`,
           },
         },
       },
     ],
     metadata: {
       pickupId: pickup._id.toString(),
+      requestNumber: pickup.requestNumber || "",
       customerId: String(user.id),
     },
     success_url: `${clientUrl}/dashboard/pickups?payment=success&session_id={CHECKOUT_SESSION_ID}`,
@@ -204,6 +291,7 @@ export async function createCheckoutSession({ pickupId, user }) {
   });
 
   pickup.stripeSessionId = session.id;
+  pickup.paymentStatus = "PENDING";
   await pickup.save();
 
   await Transaction.findOneAndUpdate(
@@ -215,7 +303,7 @@ export async function createCheckoutSession({ pickupId, user }) {
         amount: Number((unitAmount / 100).toFixed(2)),
         currency: "usd",
         stripeSessionId: session.id,
-        status: "pending",
+        status: "PENDING",
       },
     },
     { upsert: true, new: true }
@@ -275,7 +363,7 @@ export async function verifyCheckoutSession({ sessionId, user }) {
 
   return {
     paid: true,
-    paymentStatus: "paid",
+    paymentStatus: "PAID",
     pickup,
   };
 }

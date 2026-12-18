@@ -36,13 +36,18 @@ const transactionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ["pending", "paid", "failed"],
-      default: "pending",
+      enum: ["UNPAID", "PENDING", "PAID", "FAILED"],
+      default: "PENDING",
       index: true,
     },
     paidAt: {
       type: Date,
       default: null,
+    },
+    failureReason: {
+      type: String,
+      default: "",
+      trim: true,
     },
   },
   {
