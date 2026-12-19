@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Ban, Loader2, RefreshCw, Search, XCircle } from "lucide-react";
+import {
+  Ban,
+  CheckCircle2,
+  Loader2,
+  RefreshCw,
+  Search,
+  XCircle,
+} from "lucide-react";
 import { toast } from "sonner";
 import apiFetch from "@/lib/api";
 import DashboardPageHeader from "@/components/dashboard/DashboardPageHeader";
@@ -28,6 +35,8 @@ export default function AdminPickupsPage() {
   const [statusFilter, setStatusFilter] = useState("");
   const [searchQuery, setSearchQuery] = useState("");
   const [busyId, setBusyId] = useState(null);
+  const [selectedOperators, setSelectedOperators] = useState({});
+  const [approvingId, setApprovingId] = useState(null);
 
   const [rejectTarget, setRejectTarget] = useState(null);
   const [rejectionReason, setRejectionReason] = useState("");
@@ -111,10 +120,18 @@ export default function AdminPickupsPage() {
     });
   }, [pickups, searchQuery]);
 
-  const handleApproveAndAssign = async (pickupId, operatorId) => {
+  const handleApproveAndAssign = async (
+    pickupId,
+    operatorId,
+    { isReassign = false } = {}
+  ) => {
     if (!operatorId) return;
     try {
-      setBusyId(pickupId);
+      if (isReassign) {
+        setBusyId(pickupId);
+      } else {
+        setApprovingId(pickupId);
+      }
       const data = await apiFetch(`/api/pickups/${pickupId}/approve`, {
         method: "PATCH",
         body: { assignedOperatorId: operatorId },
@@ -124,11 +141,25 @@ export default function AdminPickupsPage() {
       setPickups((prev) =>
         prev.map((item) => (item._id === pickupId ? updated || item : item))
       );
-      toast.success("Request approved and operator assigned.");
+      setSelectedOperators((prev) => {
+        if (!(pickupId in prev)) return prev;
+        const next = { ...prev };
+        delete next[pickupId];
+        return next;
+      });
+      toast.success(
+        isReassign
+          ? "Operator reassigned."
+          : "Request approved and operator assigned."
+      );
     } catch (err) {
-      toast.error(err?.message || "Could not assign operator.");
+      toast.error(err?.message || "Could not approve and assign operator.");
     } finally {
-      setBusyId(null);
+      if (isReassign) {
+        setBusyId(null);
+      } else {
+        setApprovingId(null);
+      }
     }
   };
 
@@ -354,7 +385,11 @@ export default function AdminPickupsPage() {
                   const canReject = REJECTABLE_STATUSES.has(status);
                   const canCancel =
                     CANCELLABLE_STATUSES.has(status) && payment !== "PAID";
+                  const isRequested = status === "REQUESTED";
                   const isBusy = busyId === pickup._id;
+                  const isApproving = approvingId === pickup._id;
+                  const selectedOperatorId =
+                    selectedOperators[pickup._id] || "";
                   const hasFinalFee =
                     pickup.finalFee !== null && pickup.finalFee !== undefined;
 
@@ -415,18 +450,32 @@ export default function AdminPickupsPage() {
                       <td className="px-2.5 py-3.5 align-top">
                         <select
                           aria-label={`Assign operator for ${pickup.requestNumber || pickup.customerName}`}
-                          disabled={!canAssign || isBusy}
-                          value={pickup.assignedOperatorId || ""}
-                          onChange={(e) =>
-                            handleApproveAndAssign(pickup._id, e.target.value)
+                          disabled={!canAssign || isBusy || isApproving}
+                          value={
+                            isRequested
+                              ? selectedOperatorId
+                              : pickup.assignedOperatorId || ""
                           }
+                          onChange={(e) => {
+                            const nextOperatorId = e.target.value;
+                            if (isRequested) {
+                              setSelectedOperators((prev) => ({
+                                ...prev,
+                                [pickup._id]: nextOperatorId,
+                              }));
+                              return;
+                            }
+                            handleApproveAndAssign(pickup._id, nextOperatorId, {
+                              isReassign: true,
+                            });
+                          }}
                           className="w-36 max-w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-9 pl-2.5 text-xs text-slate-800 focus:border-brand-emerald focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                         >
                           <option value="">
                             {operators.length === 0
                               ? "No active operators"
-                              : status === "REQUESTED"
-                                ? "Approve & assign..."
+                              : isRequested
+                                ? "Assign operator..."
                                 : "Reassign operator..."}
                           </option>
                           {operators.map((op) => (
@@ -438,10 +487,40 @@ export default function AdminPickupsPage() {
                       </td>
                       <td className="py-3.5 pr-4 pl-2.5 text-right align-top">
                         <div className="flex flex-wrap items-center justify-end gap-1.5">
+                          {isRequested && (
+                            <button
+                              type="button"
+                              disabled={
+                                !selectedOperatorId || isApproving || isBusy
+                              }
+                              onClick={() =>
+                                handleApproveAndAssign(
+                                  pickup._id,
+                                  selectedOperatorId
+                                )
+                              }
+                              className="inline-flex items-center gap-1 rounded-lg border border-emerald-200 bg-brand-emerald px-2 py-1 text-xs font-semibold text-white hover:bg-brand-forest disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+                            >
+                              {isApproving ? (
+                                <Loader2
+                                  className="h-3.5 w-3.5 animate-spin"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <CheckCircle2
+                                  className="h-3.5 w-3.5"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span>
+                                {isApproving ? "Approving..." : "Approve"}
+                              </span>
+                            </button>
+                          )}
                           {canReject && (
                             <button
                               type="button"
-                              disabled={isBusy}
+                              disabled={isBusy || isApproving}
                               onClick={() => openRejectDialog(pickup)}
                               className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 disabled:opacity-50"
                             >
@@ -452,7 +531,7 @@ export default function AdminPickupsPage() {
                           {canCancel && (
                             <button
                               type="button"
-                              disabled={isBusy}
+                              disabled={isBusy || isApproving}
                               onClick={() => openCancelDialog(pickup)}
                               className="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-50"
                             >
@@ -463,7 +542,7 @@ export default function AdminPickupsPage() {
                               <span>Cancel</span>
                             </button>
                           )}
-                          {!canReject && !canCancel && (
+                          {!isRequested && !canReject && !canCancel && (
                             <span className="text-xs text-slate-400">—</span>
                           )}
                         </div>
