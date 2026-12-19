@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -17,9 +16,9 @@ const loginSchema = z.object({
 });
 
 export default function LoginPage() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [isRedirecting, setIsRedirecting] = useState(false);
 
   const {
     register,
@@ -32,6 +31,8 @@ export default function LoginPage() {
       password: "",
     },
   });
+
+  const isSigningIn = isSubmitting || isRedirecting;
 
   const onSubmit = async (values) => {
     try {
@@ -60,10 +61,11 @@ export default function LoginPage() {
       }
 
       const targetPath = getDashboardPathByRole(user?.role);
+      setIsRedirecting(true);
       toast.success("Signed in successfully!");
-      router.push(targetPath);
-      router.refresh();
+      window.location.assign(targetPath);
     } catch {
+      setIsRedirecting(false);
       toast.error("Unable to sign in right now. Please try again.");
     }
   };
@@ -191,15 +193,15 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          disabled={isSubmitting || googleLoading}
+          disabled={isSigningIn || googleLoading}
           className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand-emerald px-4 py-3 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
         >
-          {isSubmitting ? (
+          {isSigningIn ? (
             <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
           ) : (
             <LogIn className="h-4 w-4" aria-hidden="true" />
           )}
-          <span>{isSubmitting ? "Signing in..." : "Sign In"}</span>
+          <span>{isSigningIn ? "Signing in..." : "Sign In"}</span>
         </button>
       </form>
 
@@ -214,7 +216,7 @@ export default function LoginPage() {
       <button
         type="button"
         onClick={handleGoogleSignIn}
-        disabled={isSubmitting || googleLoading}
+        disabled={isSigningIn || googleLoading}
         className="inline-flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 shadow-2xs transition-colors hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
       >
         <svg viewBox="0 0 24 24" className="h-4 w-4" aria-hidden="true">
