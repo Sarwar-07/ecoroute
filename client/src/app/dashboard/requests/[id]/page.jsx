@@ -243,6 +243,7 @@ function CustomerRequestDetailContent() {
     );
   }
 
+  const isClosed = status === "CANCELLED" || status === "REJECTED";
   const canPay = status === "AWAITING_PAYMENT" && payment !== "PAID";
   const canCancel = CANCELLABLE_STATUSES.has(status) && payment !== "PAID";
   const totalEstWeight = getPickupEstimatedWeight(pickup);
@@ -484,7 +485,9 @@ function CustomerRequestDetailContent() {
               <dd className="font-semibold text-slate-900">
                 {totalActualWeight !== null
                   ? `${totalActualWeight.toFixed(2)} kg`
-                  : "Pending collection"}
+                  : isClosed
+                    ? "—"
+                    : "Pending collection"}
               </dd>
             </div>
             <div className="flex justify-between gap-4">
@@ -497,10 +500,18 @@ function CustomerRequestDetailContent() {
               <dt className="font-semibold text-slate-900">
                 Verified Final Fee
               </dt>
-              <dd className="text-lg font-bold text-brand-forest">
+              <dd
+                className={
+                  isClosed && pickup.finalFee == null
+                    ? "text-sm font-medium text-slate-500"
+                    : "text-lg font-bold text-brand-forest"
+                }
+              >
                 {pickup.finalFee !== null && pickup.finalFee !== undefined
                   ? `$${Number(pickup.finalFee).toFixed(2)}`
-                  : "Calculated after weighing"}
+                  : isClosed
+                    ? "Not billed"
+                    : "Calculated after weighing"}
               </dd>
             </div>
 
@@ -582,15 +593,23 @@ function CustomerRequestDetailContent() {
                   <td className="px-3 py-3.5 text-slate-700">
                     {item.processingStatus === "PROCESSED"
                       ? `${Number(item.recyclableWeight || 0).toFixed(1)} kg / ${Number(item.nonRecyclableWeight || 0).toFixed(1)} kg`
-                      : "Pending sorting"}
+                      : isClosed
+                        ? "—"
+                        : "Pending sorting"}
                   </td>
                   <td className="px-3 py-3.5 break-words text-slate-600">
                     {item.recyclingCenterId?.name || "—"}
                   </td>
                   <td className="py-3.5 pr-4 pl-3">
-                    <ProcessingStatusBadge
-                      processingStatus={item.processingStatus}
-                    />
+                    {isClosed && item.processingStatus !== "PROCESSED" ? (
+                      <span className="inline-flex items-center rounded-full border border-slate-300 bg-slate-100 px-2.5 py-0.5 text-xs font-semibold text-slate-600">
+                        {status === "REJECTED" ? "Rejected" : "Cancelled"}
+                      </span>
+                    ) : (
+                      <ProcessingStatusBadge
+                        processingStatus={item.processingStatus}
+                      />
+                    )}
                   </td>
                 </tr>
               ))}
