@@ -229,19 +229,6 @@ export default function AdminOverviewPage() {
             })}
       </section>
 
-      {/* Recharts Analytics */}
-      <section aria-label="Analytics charts" className="space-y-4">
-        <div>
-          <h2 className="text-lg font-bold text-slate-900">
-            Platform Analytics
-          </h2>
-          <p className="text-xs text-slate-500">
-            Real-time MongoDB aggregation metrics across collections, revenue, areas, and recycling centers.
-          </p>
-        </div>
-        <AdminAnalyticsCharts analytics={stats} loading={loading} />
-      </section>
-
       {/* Status Distribution Cards */}
       <section className="rounded-2xl border border-emerald-950/10 bg-white p-6 shadow-sm shadow-emerald-950/5">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -321,6 +308,19 @@ export default function AdminOverviewPage() {
             </span>
           </Link>
         ))}
+      </section>
+
+      {/* Recharts Analytics */}
+      <section aria-label="Analytics charts" className="space-y-4">
+        <div>
+          <h2 className="text-lg font-bold text-slate-900">
+            Platform Analytics
+          </h2>
+          <p className="text-xs text-slate-500">
+            Real-time MongoDB aggregation metrics across collections, revenue, areas, and recycling centers.
+          </p>
+        </div>
+        <AdminAnalyticsCharts analytics={stats} loading={loading} />
       </section>
     </div>
   );

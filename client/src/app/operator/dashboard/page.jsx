@@ -455,8 +455,6 @@ export default function OperatorDashboardPage() {
             })}
       </section>
 
-      <OperatorAnalyticsCharts analytics={analytics} loading={loading} />
-
       <div
         ref={queueSectionRef}
         role="tablist"
@@ -655,6 +653,8 @@ export default function OperatorDashboardPage() {
           </div>
         )}
       </div>
+
+      <OperatorAnalyticsCharts analytics={analytics} loading={loading} />
 
       {/* Schedule Modal */}
       <dialog
