@@ -97,9 +97,9 @@ export default function HomePage() {
   return (
     <div className="w-full overflow-x-clip bg-background">
       {/* Hero Section */}
-      <section className="border-b border-emerald-200/10">
+      <section className="relative isolate overflow-hidden border-b border-emerald-200/10">
         <EcoSurfaceBackground variant="dark">
-          <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
+          <div className="relative z-10 mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-16 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-24">
             <div className="lg:col-span-7">
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-emerald-400/10 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-emerald-200 uppercase">
                 <Sparkles className="h-3.5 w-3.5 text-emerald-300" aria-hidden="true" />
@@ -127,7 +127,7 @@ export default function HomePage() {
                 </Link>
                 <Link
                   href="/services"
-                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300"
+                  className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 md:backdrop-blur-sm"
                 >
                   <span>Explore Services</span>
                 </Link>

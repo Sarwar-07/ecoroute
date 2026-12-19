@@ -12,8 +12,8 @@ export default function EcoSurfaceBackground({
   const isDark = variant === "dark";
   const imageClass = isDark
     ? subtle
-      ? "opacity-[0.09] blur-[2px] mix-blend-soft-light"
-      : "opacity-[0.13] blur-[2px] mix-blend-soft-light"
+      ? "opacity-[0.05]"
+      : "opacity-[0.07]"
     : subtle
       ? "opacity-[0.28] blur-[2px]"
       : "opacity-[0.34] blur-[2px]";
@@ -28,61 +28,54 @@ export default function EcoSurfaceBackground({
 
   return (
     <div
-      className={`relative w-full overflow-hidden ${isDark ? "bg-[#021712]" : ""} ${className}`}
+      className={`relative isolate w-full overflow-hidden ${isDark ? "bg-[#021712]" : ""} ${className}`}
     >
-      {isDark ? (
-        <>
-          {/* Layer 1: Deep forest base gradient + dual radial emerald/mint glows */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#052e22] via-[#04231b] to-[#021712]"
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 ${
-              subtle
-                ? "bg-[radial-gradient(ellipse_55%_55%_at_16%_18%,rgba(16,185,129,0.10),transparent_68%),radial-gradient(ellipse_52%_58%_at_82%_48%,rgba(52,211,153,0.08),transparent_68%)]"
-                : "bg-[radial-gradient(ellipse_55%_55%_at_16%_18%,rgba(16,185,129,0.16),transparent_68%),radial-gradient(ellipse_52%_58%_at_82%_48%,rgba(52,211,153,0.13),transparent_68%)]"
-            }`}
-          />
-
-          {/* Layer 2: Soft-light surface grain texture */}
-          {showImage && bgImage && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 select-none"
-            >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 overflow-hidden select-none"
+      >
+        {isDark ? (
+          <>
+            {/* Layer 1: Subtle unblended ambient surface texture */}
+            {showImage && bgImage && (
               <Image
                 src={bgImage}
                 alt=""
                 fill
                 unoptimized
                 sizes="100vw"
-                className={`scale-105 object-cover ${imageClass}`}
+                className={`object-cover ${imageClass}`}
               />
-            </div>
-          )}
+            )}
 
-          {/* Layer 3: Subtle dot-grid mesh */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 ${
-              subtle ? "opacity-[0.045]" : "opacity-[0.075]"
-            }`}
-            style={{
-              backgroundImage:
-                "radial-gradient(rgba(167, 243, 208, 0.9) 1px, transparent 1px)",
-              backgroundSize: "26px 26px",
-            }}
-          />
+            {/* Layer 2: Deep forest base gradient + dual radial emerald/mint glows */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#052e22]/90 via-[#04231b]/88 to-[#021712]/94" />
+            <div
+              className={`absolute inset-0 ${
+                subtle
+                  ? "bg-[radial-gradient(ellipse_55%_55%_at_16%_18%,rgba(16,185,129,0.10),transparent_68%),radial-gradient(ellipse_52%_58%_at_82%_48%,rgba(52,211,153,0.08),transparent_68%)]"
+                  : "bg-[radial-gradient(ellipse_55%_55%_at_16%_18%,rgba(16,185,129,0.16),transparent_68%),radial-gradient(ellipse_52%_58%_at_82%_48%,rgba(52,211,153,0.13),transparent_68%)]"
+              }`}
+            />
 
-          {/* Layer 4: Topographic corner loops, dashed routes, waypoints & edge motifs */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 720"
-            preserveAspectRatio="xMidYMid slice"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
+            {/* Layer 3: Subtle dot-grid mesh */}
+            <div
+              className={`absolute inset-0 ${
+                subtle ? "opacity-[0.045]" : "opacity-[0.075]"
+              }`}
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(167, 243, 208, 0.9) 1px, transparent 1px)",
+                backgroundSize: "26px 26px",
+              }}
+            />
+
+            {/* Layer 4: Topographic corner loops, dashed routes, waypoints & edge motifs */}
+            <svg
+              viewBox="0 0 1440 720"
+              preserveAspectRatio="xMidYMid slice"
+              className="absolute inset-0 h-full w-full"
+            >
             {/* Top-left topographic contour loops */}
             <g
               fill="none"
@@ -188,14 +181,10 @@ export default function EcoSurfaceBackground({
             </g>
           </svg>
         </>
-      ) : (
-        <>
-          {/* Layer 1: Optional subtle blurred & faded ambient botanical image */}
-          {showImage && bgImage && (
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-0 select-none"
-            >
+        ) : (
+          <>
+            {/* Layer 1: Optional subtle blurred & faded ambient botanical image */}
+            {showImage && bgImage && (
               <Image
                 src={bgImage}
                 alt=""
@@ -204,58 +193,49 @@ export default function EcoSurfaceBackground({
                 sizes="100vw"
                 className={`scale-105 object-cover ${imageClass}`}
               />
-            </div>
-          )}
+            )}
 
-          {/* Layer 2: Surface-matched gradient wash & soft ambient glows */}
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute inset-0 ${lightWashClass}`}
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute -top-24 right-1/4 h-96 w-96 rounded-full blur-3xl ${
-              subtle ? "bg-emerald-200/24" : "bg-emerald-200/25"
-            }`}
-          />
-          <div
-            aria-hidden="true"
-            className={`pointer-events-none absolute bottom-0 left-1/5 h-80 w-80 rounded-full blur-3xl ${
-              subtle ? "bg-teal-100/28" : "bg-teal-100/35"
-            }`}
-          />
+            {/* Layer 2: Surface-matched gradient wash & crisp CSS radial glows */}
+            <div className={`absolute inset-0 ${lightWashClass}`} />
+            <div
+              className={`absolute inset-0 ${
+                subtle
+                  ? "bg-[radial-gradient(ellipse_48%_42%_at_65%_0%,rgba(167,243,208,0.22),transparent_70%),radial-gradient(ellipse_42%_38%_at_22%_100%,rgba(204,251,241,0.26),transparent_70%)]"
+                  : "bg-[radial-gradient(ellipse_48%_42%_at_65%_0%,rgba(167,243,208,0.26),transparent_70%),radial-gradient(ellipse_42%_38%_at_22%_100%,rgba(204,251,241,0.34),transparent_70%)]"
+              }`}
+            />
 
-          {/* Layer 3: Faint organic curved contour SVG lines */}
-          <svg
-            aria-hidden="true"
-            viewBox="0 0 1440 720"
-            preserveAspectRatio="none"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-          >
-            <path
-              d="M-80 140 C 260 240, 560 40, 940 160 C 1200 240, 1340 110, 1520 150"
-              fill="none"
-              stroke="#059669"
-              strokeOpacity={strokeOpacity}
-              strokeWidth="1.5"
-            />
-            <path
-              d="M-60 360 C 300 250, 620 470, 980 340 C 1220 250, 1360 390, 1520 330"
-              fill="none"
-              stroke="#059669"
-              strokeOpacity={strokeOpacity}
-              strokeWidth="1.5"
-            />
-            <path
-              d="M-80 580 C 240 480, 580 680, 960 550 C 1220 460, 1360 600, 1520 540"
-              fill="none"
-              stroke="#059669"
-              strokeOpacity={strokeOpacity}
-              strokeWidth="1.25"
-            />
-          </svg>
-        </>
-      )}
+            {/* Layer 3: Faint organic curved contour SVG lines */}
+            <svg
+              viewBox="0 0 1440 720"
+              preserveAspectRatio="none"
+              className="absolute inset-0 h-full w-full"
+            >
+              <path
+                d="M-80 140 C 260 240, 560 40, 940 160 C 1200 240, 1340 110, 1520 150"
+                fill="none"
+                stroke="#059669"
+                strokeOpacity={strokeOpacity}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M-60 360 C 300 250, 620 470, 980 340 C 1220 250, 1360 390, 1520 330"
+                fill="none"
+                stroke="#059669"
+                strokeOpacity={strokeOpacity}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M-80 580 C 240 480, 580 680, 960 550 C 1220 460, 1360 600, 1520 540"
+                fill="none"
+                stroke="#059669"
+                strokeOpacity={strokeOpacity}
+                strokeWidth="1.25"
+              />
+            </svg>
+          </>
+        )}
+      </div>
 
       {/* Foreground content */}
       <div className={`relative z-10 ${contentClassName}`}>{children}</div>
