@@ -496,7 +496,12 @@ function MyPickupsContent() {
                         )}
                       </td>
                       <td className="px-2.5 py-3.5 align-top">
-                        <StatusBadge status={status} />
+                        <StatusBadge
+                          status={status}
+                          labelOverride={
+                            status === "PAID" ? "Awaiting Sorting" : undefined
+                          }
+                        />
                       </td>
                       <td className="px-2.5 py-3.5 align-top">
                         <PaymentBadge paymentStatus={payment} />

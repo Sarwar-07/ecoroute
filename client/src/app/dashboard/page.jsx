@@ -103,6 +103,9 @@ export default function CustomerDashboardPage() {
     [pickups]
   );
   const latestActivePickup = activePickups[0] || null;
+  const latestActiveStatus = latestActivePickup
+    ? getPickupStatus(latestActivePickup)
+    : null;
   const extraActiveCount = Math.max(0, activePickups.length - 1);
 
   const recentPickups = useMemo(() => pickups.slice(0, 5), [pickups]);
@@ -237,7 +240,14 @@ export default function CustomerDashboardPage() {
                 {latestActivePickup.requestNumber ||
                   latestActivePickup._id.slice(-8)}
               </span>
-              <StatusBadge status={getPickupStatus(latestActivePickup)} />
+              <StatusBadge
+                status={latestActiveStatus}
+                labelOverride={
+                  latestActiveStatus === "PAID"
+                    ? "Awaiting Sorting"
+                    : undefined
+                }
+              />
               {extraActiveCount > 0 && (
                 <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-emerald-200">
                   +{extraActiveCount} more in progress
@@ -250,6 +260,11 @@ export default function CustomerDashboardPage() {
                 ? ` · ${latestActivePickup.areaId.name}`
                 : ""}
             </p>
+            {latestActiveStatus === "PAID" && (
+              <p className="text-xs font-medium text-teal-800">
+                Payment received · Waiting for operator sorting
+              </p>
+            )}
           </div>
 
           <Link
@@ -403,7 +418,12 @@ export default function CustomerDashboardPage() {
                         </p>
                       </td>
                       <td className="px-3 py-3.5 align-top">
-                        <StatusBadge status={status} />
+                        <StatusBadge
+                          status={status}
+                          labelOverride={
+                            status === "PAID" ? "Awaiting Sorting" : undefined
+                          }
+                        />
                       </td>
                       <td className="py-3.5 pr-4 pl-3 align-top">
                         <PaymentBadge paymentStatus={payment} />

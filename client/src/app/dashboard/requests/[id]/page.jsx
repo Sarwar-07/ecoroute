@@ -264,10 +264,11 @@ function CustomerRequestDetailContent() {
             <h1 className="font-mono text-2xl font-bold text-slate-900">
               {pickup.requestNumber || pickup._id}
             </h1>
-            <StatusBadge status={status} />
-            {!(status === "PAID" && payment === "PAID") && (
-              <PaymentBadge paymentStatus={payment} />
-            )}
+            <StatusBadge
+              status={status}
+              labelOverride={status === "PAID" ? "Awaiting Sorting" : undefined}
+            />
+            <PaymentBadge paymentStatus={payment} />
           </div>
           <p className="mt-1 text-xs text-slate-500">
             Created {formatPickupDate(pickup.createdAt)}
@@ -390,6 +391,29 @@ function CustomerRequestDetailContent() {
             })}
           </ol>
         </section>
+      )}
+
+      {/* Payment Confirmed — Awaiting Sorting Notice */}
+      {status === "PAID" && (
+        <div
+          role="status"
+          className="flex items-start gap-3 rounded-2xl border border-teal-200 bg-teal-50/80 p-5"
+        >
+          <CheckCircle2
+            className="mt-0.5 h-5 w-5 shrink-0 text-teal-700"
+            aria-hidden="true"
+          />
+          <div>
+            <h2 className="text-sm font-bold text-teal-950">
+              Payment received — awaiting sorting
+            </h2>
+            <p className="mt-1 text-sm text-teal-900">
+              Your payment has been confirmed. Our operator is sorting your
+              items at the recycling facility, and your final recycling summary
+              will appear here once processing is complete.
+            </p>
+          </div>
+        </div>
       )}
 
       {/* Weight & Fee Summary + Operator & Collection Details */}

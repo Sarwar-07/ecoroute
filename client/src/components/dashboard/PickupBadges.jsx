@@ -103,10 +103,10 @@ export function weightsMatch(a, b) {
   return Math.round(Number(a) * 1000) === Math.round(Number(b) * 1000);
 }
 
-export function StatusBadge({ status }) {
+export function StatusBadge({ status, labelOverride }) {
   const key = String(status || "REQUESTED").toUpperCase();
   const style = STATUS_STYLES[key] || STATUS_STYLES.REQUESTED;
-  const label = STATUS_LABELS[key] || key;
+  const label = labelOverride || STATUS_LABELS[key] || key;
 
   return (
     <span
