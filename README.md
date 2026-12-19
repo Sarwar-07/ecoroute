@@ -8,8 +8,8 @@
 
 | Resource | URL |
 | --- | --- |
-| **Live Frontend (Next.js)** | `https://<your-client-deployment>.vercel.app` *(update before final submission)* |
-| **Live Backend (Express API)** | `https://<your-server-deployment>.vercel.app` *(update before final submission)* |
+| **Live Frontend (Next.js)** | [https://your-real-frontend.vercel.app](https://your-real-frontend.vercel.app) |
+| **Live Backend (Express API)** | [https://your-real-backend.vercel.app](https://your-real-backend.vercel.app) |
 | **GitHub Repository** | [https://github.com/Sarwar-07/ecoroute](https://github.com/Sarwar-07/ecoroute) |
 
 > **Demo Credentials:** Verified **Admin**, **Operator**, and **Customer** login credentials are provided separately in the assignment submission form and are intentionally not stored in this README.
