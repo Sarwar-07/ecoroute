@@ -74,6 +74,15 @@ export default function OperatorDashboardPage() {
   const [uploadingProof, setUploadingProof] = useState(false);
   const [collecting, setCollecting] = useState(false);
   const collectDialogRef = useRef(null);
+  const queueSectionRef = useRef(null);
+
+  const handleJumpToNeedsSchedule = () => {
+    setActiveTab("APPROVED");
+    queueSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   const handleRefresh = async () => {
     try {
@@ -375,6 +384,18 @@ export default function OperatorDashboardPage() {
             </Link>
             <button
               type="button"
+              onClick={handleJumpToNeedsSchedule}
+              className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
+                stats.approved > 0
+                  ? "border-amber-300/40 bg-amber-400/20 text-amber-100 shadow-sm shadow-black/15 hover:bg-amber-400/30"
+                  : "border-white/15 bg-white/10 text-emerald-100/80 hover:bg-white/15 hover:text-white"
+              }`}
+            >
+              <CalendarClock className="h-4 w-4" aria-hidden="true" />
+              <span>Needs Schedule ({stats.approved})</span>
+            </button>
+            <button
+              type="button"
               onClick={handleRefresh}
               disabled={loading}
               className="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white backdrop-blur-sm transition-colors hover:bg-white/15 disabled:opacity-60"
@@ -437,9 +458,10 @@ export default function OperatorDashboardPage() {
       <OperatorAnalyticsCharts analytics={analytics} loading={loading} />
 
       <div
+        ref={queueSectionRef}
         role="tablist"
         aria-label="Filter assigned pickups"
-        className="flex flex-wrap gap-2"
+        className="flex scroll-mt-20 flex-wrap gap-2"
       >
         {TABS.map((tab) => {
           const selected = activeTab === tab.key;
