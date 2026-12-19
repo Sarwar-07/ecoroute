@@ -35,7 +35,7 @@ function renderInlineMarkdown(text) {
       nodes.push(
         <code
           key={keyIndex++}
-          className="rounded bg-emerald-50 px-1 py-0.5 font-mono text-[11px] text-brand-forest"
+          className="rounded bg-emerald-50 px-1 py-0.5 font-mono text-[11px] break-words text-brand-forest"
         >
           {token.slice(1, -1)}
         </code>
@@ -162,7 +162,7 @@ function AssistantMessageContent({ content }) {
   flushList();
 
   return (
-    <div className="space-y-2">
+    <div className="min-w-0 space-y-2 break-words [overflow-wrap:anywhere]">
       {blocks.map((block, idx) => {
         if (block.type === "heading") {
           return (
@@ -320,15 +320,15 @@ export default function EcoAiAssistant() {
   };
 
   return (
-    <div className="fixed right-4 bottom-4 z-50 flex flex-col items-end sm:right-6 sm:bottom-6">
+    <>
       {open && (
         <section
           role="dialog"
           aria-label="EcoRoute AI Recycling Assistant"
-          className="mb-3 flex h-[min(76vh,34rem)] w-[min(92vw,24.5rem)] flex-col overflow-hidden rounded-3xl border border-emerald-950/15 bg-white shadow-2xl shadow-emerald-950/20"
+          className="fixed inset-x-3 bottom-20 z-50 flex h-[min(560px,calc(100dvh-7rem))] max-h-[calc(100dvh-7rem)] flex-col overflow-hidden rounded-3xl border border-emerald-950/15 bg-white shadow-2xl shadow-emerald-950/20 sm:inset-x-auto sm:right-6 sm:bottom-22 sm:left-auto sm:w-[380px] sm:max-w-[calc(100vw-3rem)]"
         >
           {/* Header */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#052e22] via-[#064e3b] to-[#059669] px-4 py-3.5 text-white">
+          <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#052e22] via-[#064e3b] to-[#059669] px-4 py-3.5 text-white">
             <div
               aria-hidden="true"
               className="pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full bg-emerald-300/20 blur-2xl"
@@ -377,13 +377,13 @@ export default function EcoAiAssistant() {
           </div>
 
           {/* Messages */}
-          <div className="flex-1 space-y-3 overflow-y-auto bg-[#f6fcf9] px-4 py-4">
+          <div className="min-h-0 flex-1 space-y-3 overflow-x-hidden overflow-y-auto bg-[#f6fcf9] px-3.5 py-4 sm:px-4">
             {messages.map((msg) => {
               const isUser = msg.role === "user";
               return (
                 <div
                   key={msg.id}
-                  className={`flex items-start gap-2 ${isUser ? "flex-row-reverse" : ""}`}
+                  className={`flex min-w-0 items-start gap-2 ${isUser ? "flex-row-reverse" : ""}`}
                 >
                   <span
                     className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
@@ -406,34 +406,38 @@ export default function EcoAiAssistant() {
                     )}
                   </span>
                   <div
-                    className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs leading-5 shadow-2xs sm:text-[13px] ${
-                      isUser
-                        ? "rounded-tr-sm bg-brand-emerald text-white whitespace-pre-wrap"
-                        : "rounded-tl-sm border border-emerald-950/10 bg-white text-slate-800"
-                    }`}
+                    className={`flex min-w-0 flex-1 ${isUser ? "justify-end" : "justify-start"}`}
                   >
-                    {isUser ? (
-                      msg.content
-                    ) : (
-                      <AssistantMessageContent content={msg.content} />
-                    )}
+                    <div
+                      className={`min-w-0 max-w-full rounded-2xl px-3.5 py-2.5 text-xs leading-5 break-words shadow-2xs [overflow-wrap:anywhere] sm:max-w-[88%] sm:text-[13px] ${
+                        isUser
+                          ? "rounded-tr-sm bg-brand-emerald whitespace-pre-wrap text-white"
+                          : "rounded-tl-sm border border-emerald-950/10 bg-white text-slate-800"
+                      }`}
+                    >
+                      {isUser ? (
+                        msg.content
+                      ) : (
+                        <AssistantMessageContent content={msg.content} />
+                      )}
+                    </div>
                   </div>
                 </div>
               );
             })}
 
             {messages.length === 1 && !loading && (
-              <div className="space-y-1.5 pt-1">
+              <div className="min-w-0 space-y-1.5 pt-1">
                 <p className="px-1 text-[10px] font-semibold tracking-wider text-slate-500 uppercase">
                   Quick questions
                 </p>
-                <div className="flex flex-wrap gap-1.5">
+                <div className="flex min-w-0 flex-wrap gap-1.5">
                   {QUICK_PROMPTS.map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       onClick={() => sendMessage(prompt)}
-                      className="rounded-full border border-emerald-200 bg-white px-3 py-1.5 text-left text-[11px] font-medium text-brand-forest shadow-2xs transition-colors hover:border-brand-emerald hover:bg-brand-tint"
+                      className="max-w-full rounded-2xl border border-emerald-200 bg-white px-3 py-1.5 text-left text-[11px] leading-snug font-medium break-words whitespace-normal text-brand-forest shadow-2xs transition-colors hover:border-brand-emerald hover:bg-brand-tint sm:rounded-full"
                     >
                       {prompt}
                     </button>
@@ -466,7 +470,7 @@ export default function EcoAiAssistant() {
             {error && (
               <div
                 role="alert"
-                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs text-red-800"
+                className="rounded-xl border border-red-200 bg-red-50 px-3 py-2.5 text-xs break-words text-red-800"
               >
                 <p>{error}</p>
                 {lastFailedMessage && (
@@ -488,7 +492,7 @@ export default function EcoAiAssistant() {
           {/* Composer */}
           <form
             onSubmit={handleSubmit}
-            className="border-t border-emerald-950/10 bg-white p-3"
+            className="shrink-0 border-t border-emerald-950/10 bg-white p-3"
           >
             <div className="flex items-center gap-2">
               <label htmlFor="eco-ai-input" className="sr-only">
@@ -526,7 +530,7 @@ export default function EcoAiAssistant() {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-label={open ? "Close EcoRoute AI Assistant" : "Open EcoRoute AI Assistant"}
-        className="group inline-flex h-13 items-center gap-2 rounded-full bg-gradient-to-br from-[#052e22] via-[#065f46] to-[#059669] px-4 text-sm font-semibold text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-300/30 transition-all hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
+        className="group fixed right-4 bottom-4 z-50 inline-flex h-13 items-center gap-2 rounded-full bg-gradient-to-br from-[#052e22] via-[#065f46] to-[#059669] px-4 text-sm font-semibold text-white shadow-lg shadow-emerald-950/30 ring-1 ring-emerald-300/30 transition-all hover:-translate-y-0.5 hover:shadow-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald sm:right-6 sm:bottom-6"
       >
         {open ? (
           <X className="h-5 w-5" aria-hidden="true" />
@@ -543,6 +547,6 @@ export default function EcoAiAssistant() {
         )}
         <span className="hidden sm:inline">{open ? "Close" : "Eco AI"}</span>
       </button>
-    </div>
+    </>
   );
 }
