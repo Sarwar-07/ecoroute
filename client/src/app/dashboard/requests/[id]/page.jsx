@@ -264,7 +264,9 @@ function CustomerRequestDetailContent() {
               {pickup.requestNumber || pickup._id}
             </h1>
             <StatusBadge status={status} />
-            <PaymentBadge paymentStatus={payment} />
+            {!(status === "PAID" && payment === "PAID") && (
+              <PaymentBadge paymentStatus={payment} />
+            )}
           </div>
           <p className="mt-1 text-xs text-slate-500">
             Created {formatPickupDate(pickup.createdAt)}
