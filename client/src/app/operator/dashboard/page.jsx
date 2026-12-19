@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   ArrowRight,
   CalendarClock,
@@ -53,6 +54,7 @@ const TIME_SLOTS = [
 ];
 
 export default function OperatorDashboardPage() {
+  const router = useRouter();
   const [pickups, setPickups] = useState([]);
   const [analytics, setAnalytics] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -75,14 +77,6 @@ export default function OperatorDashboardPage() {
   const [collecting, setCollecting] = useState(false);
   const collectDialogRef = useRef(null);
   const queueSectionRef = useRef(null);
-
-  const handleJumpToNeedsSchedule = () => {
-    setActiveTab("APPROVED");
-    queueSectionRef.current?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
 
   const handleRefresh = async () => {
     try {
@@ -146,6 +140,43 @@ export default function OperatorDashboardPage() {
         .length,
     };
   }, [pickups]);
+
+  const { actionNeededCount, nextTaskPickup, nextTaskStatus, extraWaitingCount } =
+    useMemo(() => {
+      const paidList = pickups.filter((p) => getPickupStatus(p) === "PAID");
+      const approvedList = pickups.filter(
+        (p) => getPickupStatus(p) === "APPROVED"
+      );
+      const scheduledList = pickups.filter(
+        (p) => getPickupStatus(p) === "SCHEDULED"
+      );
+      const waiting = [...paidList, ...approvedList, ...scheduledList];
+      const next = waiting[0] || null;
+      return {
+        actionNeededCount: waiting.length,
+        nextTaskPickup: next,
+        nextTaskStatus: next ? getPickupStatus(next) : null,
+        extraWaitingCount: Math.max(0, waiting.length - 1),
+      };
+    }, [pickups]);
+
+  const handleActionNeeded = () => {
+    if (stats.paid > 0) {
+      router.push("/operator/recycling");
+      return;
+    }
+    if (stats.approved > 0) {
+      setActiveTab("APPROVED");
+    } else if (stats.scheduled > 0) {
+      setActiveTab("SCHEDULED");
+    } else {
+      setActiveTab("ALL");
+    }
+    queueSectionRef.current?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
+  };
 
   const filteredPickups = useMemo(() => {
     if (activeTab === "ALL") return pickups;
@@ -375,24 +406,13 @@ export default function OperatorDashboardPage() {
         description="Schedule approved pickups, record actual collected weights, and route paid requests to recycling sorting."
         actions={
           <>
-            <Link
-              href="/operator/recycling"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
-            >
-              <Recycle className="h-4 w-4" aria-hidden="true" />
-              <span>Recycling Queue ({stats.paid})</span>
-            </Link>
             <button
               type="button"
-              onClick={handleJumpToNeedsSchedule}
-              className={`inline-flex items-center gap-1.5 rounded-xl border px-4 py-2 text-sm font-semibold transition-colors ${
-                stats.approved > 0
-                  ? "border-amber-300/40 bg-amber-400/20 text-amber-100 shadow-sm shadow-black/15 hover:bg-amber-400/30"
-                  : "border-white/15 bg-white/10 text-emerald-100/80 hover:bg-white/15 hover:text-white"
-              }`}
+              onClick={handleActionNeeded}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
             >
-              <CalendarClock className="h-4 w-4" aria-hidden="true" />
-              <span>Needs Schedule ({stats.approved})</span>
+              <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+              <span>Action Needed ({actionNeededCount})</span>
             </button>
             <button
               type="button"
@@ -454,6 +474,70 @@ export default function OperatorDashboardPage() {
               );
             })}
       </section>
+
+      {/* Next Task Headline Banner */}
+      {!loading && actionNeededCount > 0 && nextTaskPickup && (
+        <section
+          aria-label="Next operator task"
+          className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-5 py-4 shadow-sm shadow-emerald-950/5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-brand-forest uppercase">
+                <span
+                  className="h-2 w-2 rounded-full bg-brand-emerald"
+                  aria-hidden="true"
+                />
+                <span>Next Task</span>
+              </span>
+              <span className="font-mono text-sm font-bold text-slate-900">
+                {nextTaskPickup.requestNumber ||
+                  nextTaskPickup._id.slice(-8)}
+              </span>
+              <StatusBadge status={nextTaskStatus} />
+              {extraWaitingCount > 0 && (
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-emerald-200">
+                  +{extraWaitingCount} more waiting
+                </span>
+              )}
+            </div>
+            <p className="truncate text-xs text-slate-600">
+              {getPickupCategoryLabel(nextTaskPickup)}
+              {nextTaskPickup.areaId?.name
+                ? ` · ${nextTaskPickup.areaId.name}`
+                : ""}
+            </p>
+          </div>
+
+          {nextTaskStatus === "APPROVED" ? (
+            <button
+              type="button"
+              onClick={() => openScheduleModal(nextTaskPickup)}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+            >
+              <span>Schedule Now</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : nextTaskStatus === "SCHEDULED" ? (
+            <button
+              type="button"
+              onClick={() => openCollectModal(nextTaskPickup)}
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+            >
+              <span>Record Collection</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          ) : (
+            <Link
+              href="/operator/recycling"
+              className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+            >
+              <span>Go to Recycling Queue</span>
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )}
+        </section>
+      )}
 
       <div
         ref={queueSectionRef}
