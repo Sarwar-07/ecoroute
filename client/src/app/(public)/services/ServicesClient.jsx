@@ -302,7 +302,7 @@ export default function ServicesClient() {
                 id="area-filter-select"
                 value={selectedAreaId}
                 onChange={(e) => handleSelectArea(e.target.value)}
-                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 shadow-2xs focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 shadow-2xs focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
               >
                 <option value="">All Service Areas</option>
                 {areas.map((area) => (

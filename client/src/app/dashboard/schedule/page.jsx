@@ -280,7 +280,7 @@ export default function SchedulePickupPage() {
                       <select
                         id={`item-cat-${index}`}
                         {...register(`items.${index}.categoryId`)}
-                        className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
+                        className="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pr-10 pl-3 text-sm text-slate-900 focus:border-emerald-600 focus:outline-none"
                       >
                         <option value="">Select category...</option>
                         {categories.map((cat) => (
@@ -348,7 +348,7 @@ export default function SchedulePickupPage() {
                   required
                   aria-invalid={errors.areaId ? "true" : "false"}
                   {...register("areaId")}
-                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
                 >
                   <option value="">Select service area...</option>
                   {areas.map((area) => (
@@ -374,7 +374,7 @@ export default function SchedulePickupPage() {
                 <select
                   id="pickup-center"
                   {...register("centerId")}
-                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
                 >
                   <option value="">Auto-assign nearest facility</option>
                   {filteredCenters.map((center) => (
@@ -421,7 +421,7 @@ export default function SchedulePickupPage() {
                   required
                   aria-invalid={errors.timeSlot ? "true" : "false"}
                   {...register("timeSlot")}
-                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 focus:outline-none"
                 >
                   {TIME_SLOTS.map((slot) => (
                     <option key={slot} value={slot}>

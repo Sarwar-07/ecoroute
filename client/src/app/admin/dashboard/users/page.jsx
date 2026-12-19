@@ -445,7 +445,7 @@ export default function AdminUsersPage() {
                           onChange={(e) =>
                             handleRoleChange(user.id, e.target.value)
                           }
-                          className="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:border-brand-emerald focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
+                          className="rounded-lg border border-slate-300 bg-white py-1.5 pr-9 pl-2.5 text-xs font-medium text-slate-800 focus:border-brand-emerald focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-500"
                         >
                           <option value="customer">Customer</option>
                           <option value="operator">Operator</option>

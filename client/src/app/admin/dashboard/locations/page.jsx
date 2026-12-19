@@ -558,7 +558,7 @@ export default function AdminLocationsPage() {
               <select
                 id="center-area"
                 {...centerForm.register("areaId")}
-                className="mt-1 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+                className="mt-1 block w-full rounded-xl border border-slate-300 bg-white py-2 pr-10 pl-3.5 text-sm text-slate-900"
               >
                 <option value="">Unassigned</option>
                 {areas

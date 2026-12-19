@@ -249,7 +249,7 @@ export default function AdminPickupsPage() {
               setLoading(true);
               setStatusFilter(e.target.value);
             }}
-            className="block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
+            className="block w-full rounded-xl border border-slate-300 bg-white py-2.5 pr-10 pl-3.5 text-sm text-slate-900 focus:border-brand-emerald focus:ring-2 focus:ring-brand-emerald/20 focus:outline-none"
           >
             <option value="">All Statuses</option>
             {REQUEST_STATUSES.map((st) => (
@@ -420,7 +420,7 @@ export default function AdminPickupsPage() {
                           onChange={(e) =>
                             handleApproveAndAssign(pickup._id, e.target.value)
                           }
-                          className="w-36 max-w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs text-slate-800 focus:border-brand-emerald focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+                          className="w-36 max-w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-9 pl-2.5 text-xs text-slate-800 focus:border-brand-emerald focus:outline-none disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
                         >
                           <option value="">
                             {operators.length === 0

@@ -463,7 +463,7 @@ export default function OperatorRecyclingPage() {
                                   e.target.value
                                 )
                               }
-                              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900"
+                              className="mt-1 block w-full rounded-lg border border-slate-300 bg-white py-1.5 pr-10 pl-3 text-sm text-slate-900"
                             >
                               <option value="">Select center...</option>
                               {centers.map((c) => (
