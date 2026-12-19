@@ -1,17 +1,120 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import {
-  Bot,
-  Loader2,
-  MessageSquareText,
-  RotateCcw,
-  Send,
-  Sparkles,
-  User,
-  X,
-} from "lucide-react";
+import Image from "next/image";
+import { Loader2, RotateCcw, Send, User, X } from "lucide-react";
+import ecoRouteMark from "@/app/icon.png";
 import apiFetch from "@/lib/api";
+
+function renderInlineMarkdown(text) {
+  const tokens = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
+  return tokens.map((token, idx) => {
+    if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold text-slate-900">
+          {token.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
+      return (
+        <code
+          key={idx}
+          className="rounded bg-emerald-50 px-1 py-0.5 font-mono text-[11px] text-brand-forest"
+        >
+          {token.slice(1, -1)}
+        </code>
+      );
+    }
+    return token;
+  });
+}
+
+function AssistantMessageContent({ content }) {
+  const lines = String(content || "").split(/\r?\n/);
+  const blocks = [];
+  let listBuffer = null;
+
+  const flushList = () => {
+    if (listBuffer && listBuffer.items.length > 0) {
+      blocks.push(listBuffer);
+      listBuffer = null;
+    }
+  };
+
+  for (const rawLine of lines) {
+    const trimmed = rawLine.trim();
+
+    if (!trimmed) {
+      flushList();
+      continue;
+    }
+
+    const bulletMatch = trimmed.match(/^(?:[*-]|•)\s+(.+)$/);
+    if (bulletMatch) {
+      if (!listBuffer || listBuffer.type !== "ul") {
+        flushList();
+        listBuffer = { type: "ul", items: [] };
+      }
+      listBuffer.items.push(bulletMatch[1]);
+      continue;
+    }
+
+    const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if (orderedMatch) {
+      if (!listBuffer || listBuffer.type !== "ol") {
+        flushList();
+        listBuffer = { type: "ol", items: [] };
+      }
+      listBuffer.items.push(orderedMatch[1]);
+      continue;
+    }
+
+    flushList();
+
+    const headingMatch = trimmed.match(/^#{1,3}\s+(.+)$/);
+    if (headingMatch) {
+      blocks.push({ type: "heading", text: headingMatch[1] });
+    } else {
+      blocks.push({ type: "p", text: trimmed });
+    }
+  }
+
+  flushList();
+
+  return (
+    <div className="space-y-2">
+      {blocks.map((block, idx) => {
+        if (block.type === "heading") {
+          return (
+            <p key={idx} className="font-semibold text-slate-900">
+              {renderInlineMarkdown(block.text)}
+            </p>
+          );
+        }
+        if (block.type === "ul") {
+          return (
+            <ul key={idx} className="list-disc space-y-1 pl-4">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx}>{renderInlineMarkdown(item)}</li>
+              ))}
+            </ul>
+          );
+        }
+        if (block.type === "ol") {
+          return (
+            <ol key={idx} className="list-decimal space-y-1 pl-4">
+              {block.items.map((item, itemIdx) => (
+                <li key={itemIdx}>{renderInlineMarkdown(item)}</li>
+              ))}
+            </ol>
+          );
+        }
+        return <p key={idx}>{renderInlineMarkdown(block.text)}</p>;
+      })}
+    </div>
+  );
+}
 
 const WELCOME_MESSAGE = {
   id: "welcome",
@@ -144,8 +247,14 @@ export default function EcoAiAssistant() {
             />
             <div className="relative flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2.5">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 ring-1 ring-white/25 backdrop-blur-sm">
-                  <Sparkles className="h-4 w-4 text-emerald-200" aria-hidden="true" />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1.5 shadow-xs ring-1 ring-white/30">
+                  <Image
+                    src={ecoRouteMark}
+                    alt="EcoRoute"
+                    width={28}
+                    height={28}
+                    className="h-full w-full object-contain"
+                  />
                 </span>
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold tracking-tight">
@@ -192,24 +301,34 @@ export default function EcoAiAssistant() {
                     className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full ${
                       isUser
                         ? "bg-brand-emerald text-white"
-                        : "border border-emerald-200 bg-white text-brand-forest"
+                        : "border border-emerald-200 bg-white p-1 shadow-2xs"
                     }`}
                     aria-hidden="true"
                   >
                     {isUser ? (
                       <User className="h-3.5 w-3.5" />
                     ) : (
-                      <Bot className="h-3.5 w-3.5" />
+                      <Image
+                        src={ecoRouteMark}
+                        alt=""
+                        width={20}
+                        height={20}
+                        className="h-full w-full object-contain"
+                      />
                     )}
                   </span>
                   <div
-                    className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs leading-5 whitespace-pre-wrap shadow-2xs sm:text-[13px] ${
+                    className={`max-w-[82%] rounded-2xl px-3.5 py-2.5 text-xs leading-5 shadow-2xs sm:text-[13px] ${
                       isUser
-                        ? "rounded-tr-sm bg-brand-emerald text-white"
+                        ? "rounded-tr-sm bg-brand-emerald text-white whitespace-pre-wrap"
                         : "rounded-tl-sm border border-emerald-950/10 bg-white text-slate-800"
                     }`}
                   >
-                    {msg.content}
+                    {isUser ? (
+                      msg.content
+                    ) : (
+                      <AssistantMessageContent content={msg.content} />
+                    )}
                   </div>
                 </div>
               );
@@ -240,8 +359,14 @@ export default function EcoAiAssistant() {
                 aria-live="polite"
                 className="flex items-start gap-2"
               >
-                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white text-brand-forest">
-                  <Bot className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-emerald-200 bg-white p-1 shadow-2xs">
+                  <Image
+                    src={ecoRouteMark}
+                    alt=""
+                    width={20}
+                    height={20}
+                    className="h-full w-full object-contain"
+                  />
                 </span>
                 <div className="inline-flex items-center gap-2 rounded-2xl rounded-tl-sm border border-emerald-950/10 bg-white px-3.5 py-2.5 text-xs text-slate-600 shadow-2xs">
                   <Loader2 className="h-3.5 w-3.5 animate-spin text-brand-emerald" aria-hidden="true" />
@@ -318,7 +443,15 @@ export default function EcoAiAssistant() {
         {open ? (
           <X className="h-5 w-5" aria-hidden="true" />
         ) : (
-          <MessageSquareText className="h-5 w-5" aria-hidden="true" />
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-white p-1 shadow-xs">
+            <Image
+              src={ecoRouteMark}
+              alt=""
+              width={20}
+              height={20}
+              className="h-full w-full object-contain"
+            />
+          </span>
         )}
         <span className="hidden sm:inline">{open ? "Close" : "Eco AI"}</span>
       </button>
