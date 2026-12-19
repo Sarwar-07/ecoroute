@@ -6,28 +6,80 @@ import { Loader2, RotateCcw, Send, User, X } from "lucide-react";
 import ecoRouteMark from "@/app/icon.png";
 import apiFetch from "@/lib/api";
 
+function stripStrayAsterisks(text) {
+  // Remove unmatched markdown asterisks attached to text/punctuation while
+  // preserving spaced multiplication like "Weight * Price".
+  return String(text).replace(/(\S)\*+|\*+(\S)/g, (_, before, after) => {
+    if (before !== undefined) return before;
+    return after;
+  });
+}
+
 function renderInlineMarkdown(text) {
-  const tokens = String(text).split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
-  return tokens.map((token, idx) => {
-    if (token.startsWith("**") && token.endsWith("**") && token.length > 4) {
-      return (
-        <strong key={idx} className="font-semibold text-slate-900">
-          {token.slice(2, -2)}
-        </strong>
-      );
+  const input = String(text || "");
+  const nodes = [];
+  const tokenPattern =
+    /(`[^`]+`|\*\*\*[^*\n]+\*\*\*|\*\*[^*\n]+\*\*|\*(?!\s)[^*\n]+(?<!\s)\*)/g;
+
+  let lastIndex = 0;
+  let keyIndex = 0;
+  let match;
+
+  while ((match = tokenPattern.exec(input)) !== null) {
+    if (match.index > lastIndex) {
+      nodes.push(stripStrayAsterisks(input.slice(lastIndex, match.index)));
     }
+
+    const token = match[0];
     if (token.startsWith("`") && token.endsWith("`") && token.length > 2) {
-      return (
+      nodes.push(
         <code
-          key={idx}
+          key={keyIndex++}
           className="rounded bg-emerald-50 px-1 py-0.5 font-mono text-[11px] text-brand-forest"
         >
           {token.slice(1, -1)}
         </code>
       );
+    } else if (
+      token.startsWith("***") &&
+      token.endsWith("***") &&
+      token.length > 6
+    ) {
+      nodes.push(
+        <strong key={keyIndex++} className="font-semibold text-slate-900">
+          <em className="italic">
+            {renderInlineMarkdown(token.slice(3, -3))}
+          </em>
+        </strong>
+      );
+    } else if (
+      token.startsWith("**") &&
+      token.endsWith("**") &&
+      token.length > 4
+    ) {
+      nodes.push(
+        <strong key={keyIndex++} className="font-semibold text-slate-900">
+          {renderInlineMarkdown(token.slice(2, -2))}
+        </strong>
+      );
+    } else if (token.startsWith("*") && token.endsWith("*") && token.length > 2) {
+      nodes.push(
+        <em key={keyIndex++} className="italic">
+          {renderInlineMarkdown(token.slice(1, -1))}
+        </em>
+      );
+    } else {
+      nodes.push(stripStrayAsterisks(token));
     }
-    return token;
-  });
+
+    lastIndex = tokenPattern.lastIndex;
+  }
+
+  if (lastIndex < input.length) {
+    nodes.push(stripStrayAsterisks(input.slice(lastIndex)));
+  }
+
+  return nodes;
 }
 
 function AssistantMessageContent({ content }) {
@@ -45,28 +97,39 @@ function AssistantMessageContent({ content }) {
   for (const rawLine of lines) {
     const trimmed = rawLine.trim();
 
-    if (!trimmed) {
-      flushList();
+    // Skip blank lines, empty bullet markers, and markdown horizontal rules
+    if (
+      !trimmed ||
+      /^(?:[*-]|•)\s*$/.test(trimmed) ||
+      /^(?:[-*_]\s*){3,}$/.test(trimmed)
+    ) {
+      if (!trimmed) {
+        flushList();
+      }
       continue;
     }
 
     const bulletMatch = trimmed.match(/^(?:[*-]|•)\s+(.+)$/);
     if (bulletMatch) {
+      const itemText = bulletMatch[1].trim();
+      if (!itemText) continue;
       if (!listBuffer || listBuffer.type !== "ul") {
         flushList();
         listBuffer = { type: "ul", items: [] };
       }
-      listBuffer.items.push(bulletMatch[1]);
+      listBuffer.items.push(itemText);
       continue;
     }
 
     const orderedMatch = trimmed.match(/^\d+[.)]\s+(.+)$/);
     if (orderedMatch) {
+      const itemText = orderedMatch[1].trim();
+      if (!itemText) continue;
       if (!listBuffer || listBuffer.type !== "ol") {
         flushList();
         listBuffer = { type: "ol", items: [] };
       }
-      listBuffer.items.push(orderedMatch[1]);
+      listBuffer.items.push(itemText);
       continue;
     }
 
@@ -74,10 +137,26 @@ function AssistantMessageContent({ content }) {
 
     const headingMatch = trimmed.match(/^#{1,3}\s+(.+)$/);
     if (headingMatch) {
-      blocks.push({ type: "heading", text: headingMatch[1] });
-    } else {
-      blocks.push({ type: "p", text: trimmed });
+      blocks.push({ type: "heading", text: headingMatch[1].trim() });
+      continue;
     }
+
+    // Whole-line italic note such as "*(Note: ...)*" (supports nested bold/code)
+    if (
+      trimmed.startsWith("*") &&
+      !trimmed.startsWith("**") &&
+      trimmed.endsWith("*") &&
+      !trimmed.endsWith("**") &&
+      trimmed.length > 2
+    ) {
+      const inner = trimmed.slice(1, -1).trim();
+      if (inner) {
+        blocks.push({ type: "italic-p", text: inner });
+        continue;
+      }
+    }
+
+    blocks.push({ type: "p", text: trimmed });
   }
 
   flushList();
@@ -89,6 +168,15 @@ function AssistantMessageContent({ content }) {
           return (
             <p key={idx} className="font-semibold text-slate-900">
               {renderInlineMarkdown(block.text)}
+            </p>
+          );
+        }
+        if (block.type === "italic-p") {
+          return (
+            <p key={idx}>
+              <em className="italic text-slate-600">
+                {renderInlineMarkdown(block.text)}
+              </em>
             </p>
           );
         }
