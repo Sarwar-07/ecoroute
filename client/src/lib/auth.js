@@ -76,8 +76,8 @@ async function getConnectedMongoClientAndDb() {
 
   if (!authCache.client || !authCache.connectPromise) {
     const client = new MongoClient(uri, {
-      serverSelectionTimeoutMS: 5000,
-      connectTimeoutMS: 10000,
+      serverSelectionTimeoutMS: 15000,
+      connectTimeoutMS: 15000,
       socketTimeoutMS: 20000,
       maxPoolSize: 10,
       maxIdleTimeMS: 60000,

@@ -36,10 +36,21 @@ export default function LoginPage() {
 
   const onSubmit = async (values) => {
     try {
-      const { data, error } = await signIn.email({
+      let { data, error } = await signIn.email({
         email: values.email,
         password: values.password,
       });
+
+      if (
+        error &&
+        (error.status >= 500 || error.code === "INTERNAL_SERVER_ERROR")
+      ) {
+        await new Promise((r) => setTimeout(r, 1500));
+        ({ data, error } = await signIn.email({
+          email: values.email,
+          password: values.password,
+        }));
+      }
 
       if (error) {
         toast.error(error.message || "Invalid email or password");
