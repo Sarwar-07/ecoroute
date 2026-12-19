@@ -98,6 +98,13 @@ export default function CustomerDashboardPage() {
     return { total, pendingCount, activeCount, completed, totalSpent };
   }, [pickups]);
 
+  const activePickups = useMemo(
+    () => pickups.filter((p) => ACTIVE_STATUSES.has(getPickupStatus(p))),
+    [pickups]
+  );
+  const latestActivePickup = activePickups[0] || null;
+  const extraActiveCount = Math.max(0, activePickups.length - 1);
+
   const recentPickups = useMemo(() => pickups.slice(0, 5), [pickups]);
 
   const kpiCards = [
@@ -210,6 +217,50 @@ export default function CustomerDashboardPage() {
               );
             })}
       </section>
+
+      {/* Active Pickup Progress Banner */}
+      {!loading && latestActivePickup && (
+        <section
+          aria-label="Active pickup progress"
+          className="flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50/80 px-5 py-4 shadow-sm shadow-emerald-950/5 sm:flex-row sm:items-center sm:justify-between"
+        >
+          <div className="min-w-0 space-y-1">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-wide text-brand-forest uppercase">
+                <span
+                  className="h-2 w-2 rounded-full bg-brand-emerald"
+                  aria-hidden="true"
+                />
+                <span>Active Pickup</span>
+              </span>
+              <span className="font-mono text-sm font-bold text-slate-900">
+                {latestActivePickup.requestNumber ||
+                  latestActivePickup._id.slice(-8)}
+              </span>
+              <StatusBadge status={getPickupStatus(latestActivePickup)} />
+              {extraActiveCount > 0 && (
+                <span className="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-emerald-200">
+                  +{extraActiveCount} more in progress
+                </span>
+              )}
+            </div>
+            <p className="truncate text-xs text-slate-600">
+              {getPickupCategoryLabel(latestActivePickup)}
+              {latestActivePickup.areaId?.name
+                ? ` · ${latestActivePickup.areaId.name}`
+                : ""}
+            </p>
+          </div>
+
+          <Link
+            href={`/dashboard/requests/${latestActivePickup._id}`}
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand-emerald px-4 py-2 text-sm font-semibold text-white shadow-xs transition-colors hover:bg-brand-forest"
+          >
+            <span>See Progress</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </section>
+      )}
 
       {/* Recent Requests Table */}
       <section className="rounded-2xl border border-emerald-950/10 bg-white shadow-sm shadow-emerald-950/5">
