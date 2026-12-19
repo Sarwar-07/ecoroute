@@ -6,6 +6,7 @@ import {
   ArrowRight,
   CalendarPlus,
   CheckCircle2,
+  ClipboardList,
   Clock,
   DollarSign,
   Package,
@@ -78,6 +79,9 @@ export default function CustomerDashboardPage() {
 
   const stats = useMemo(() => {
     const total = pickups.length;
+    const pendingCount = pickups.filter(
+      (p) => getPickupStatus(p) === "REQUESTED"
+    ).length;
     const activeCount = pickups.filter((p) =>
       ACTIVE_STATUSES.has(getPickupStatus(p))
     ).length;
@@ -91,7 +95,7 @@ export default function CustomerDashboardPage() {
         0
       );
 
-    return { total, activeCount, completed, totalSpent };
+    return { total, pendingCount, activeCount, completed, totalSpent };
   }, [pickups]);
 
   const recentPickups = useMemo(() => pickups.slice(0, 5), [pickups]);
@@ -134,13 +138,22 @@ export default function CustomerDashboardPage() {
         title="Customer Dashboard"
         description="Track your pickup requests, verified weights, invoices, and recycling outcomes."
         actions={
-          <Link
-            href="/dashboard/schedule"
-            className="inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
-          >
-            <CalendarPlus className="h-4 w-4" aria-hidden="true" />
-            <span>Schedule Pickup</span>
-          </Link>
+          <>
+            <Link
+              href="/dashboard/pickups?status=REQUESTED"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
+            >
+              <ClipboardList className="h-4 w-4" aria-hidden="true" />
+              <span>Pending Requests ({stats.pendingCount})</span>
+            </Link>
+            <Link
+              href="/dashboard/schedule"
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-emerald-950 shadow-sm transition-colors hover:bg-emerald-50"
+            >
+              <CalendarPlus className="h-4 w-4" aria-hidden="true" />
+              <span>Schedule Pickup</span>
+            </Link>
+          </>
         }
       />
 

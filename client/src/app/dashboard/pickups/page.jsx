@@ -49,7 +49,10 @@ function MyPickupsContent() {
   const [pickups, setPickups] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [statusFilter, setStatusFilter] = useState("ALL");
+  const [statusFilter, setStatusFilter] = useState(() => {
+    const param = String(searchParams.get("status") || "").toUpperCase();
+    return REQUEST_STATUSES.includes(param) ? param : "ALL";
+  });
   const [searchQuery, setSearchQuery] = useState("");
   const [cancelTarget, setCancelTarget] = useState(null);
   const [cancelling, setCancelling] = useState(false);
@@ -191,6 +194,15 @@ function MyPickupsContent() {
     };
   }, []);
 
+  const statusCounts = useMemo(() => {
+    const counts = {};
+    for (const p of pickups) {
+      const status = getPickupStatus(p);
+      counts[status] = (counts[status] || 0) + 1;
+    }
+    return counts;
+  }, [pickups]);
+
   const filteredPickups = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
 
@@ -313,7 +325,7 @@ function MyPickupsContent() {
           />
         </div>
 
-        <div className="w-full sm:w-56">
+        <div className="w-full sm:w-64">
           <label htmlFor="customer-pickup-status" className="sr-only">
             Filter by request status
           </label>
@@ -326,7 +338,9 @@ function MyPickupsContent() {
             <option value="ALL">All Statuses ({pickups.length})</option>
             {REQUEST_STATUSES.map((status) => (
               <option key={status} value={status}>
-                {status.replace("_", " ")}
+                {status === "REQUESTED"
+                  ? `Pending / Requested (${statusCounts.REQUESTED || 0})`
+                  : `${status.replace("_", " ")} (${statusCounts[status] || 0})`}
               </option>
             ))}
           </select>
