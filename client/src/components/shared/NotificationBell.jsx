@@ -172,7 +172,10 @@ export default function NotificationBell({ user }) {
         }
         className="relative inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition-colors hover:border-emerald-200 hover:bg-brand-tint/60 hover:text-brand-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-emerald"
       >
-        <Bell className="h-4 w-4" aria-hidden="true" />
+        <Bell
+          className={`h-4 w-4${unreadCount > 0 ? " eco-bell-ring" : ""}`}
+          aria-hidden="true"
+        />
         {unreadCount > 0 && (
           <span className="absolute -top-1 -right-1 inline-flex min-w-[1.1rem] items-center justify-center rounded-full bg-brand-emerald px-1 py-0.5 text-[10px] leading-none font-bold text-white shadow-xs ring-2 ring-white">
             {unreadCount > 9 ? "9+" : unreadCount}

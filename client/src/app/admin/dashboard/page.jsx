@@ -6,6 +6,7 @@ import {
   Activity,
   ArrowRight,
   CheckCircle2,
+  ClipboardList,
   DollarSign,
   Package,
   Recycle,
@@ -149,6 +150,8 @@ export default function AdminOverviewPage() {
     },
   ];
 
+  const pendingCount = stats?.countsByStatus?.REQUESTED ?? 0;
+
   return (
     <div className="space-y-8">
       <DashboardPageHeader
@@ -156,18 +159,27 @@ export default function AdminOverviewPage() {
         title="Admin Overview"
         description="Platform-wide collection requests, live MongoDB aggregations, verified Stripe revenue, and recycling impact."
         actions={
-          <button
-            type="button"
-            onClick={handleRetry}
-            disabled={loading}
-            className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-emerald-950 shadow-sm transition-colors hover:bg-emerald-50 disabled:opacity-60"
-          >
-            <RefreshCw
-              className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
-              aria-hidden="true"
-            />
-            <span>Refresh Stats</span>
-          </button>
+          <>
+            <Link
+              href="/admin/dashboard/pickups"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-sm font-semibold text-white shadow-sm shadow-black/20 transition-colors hover:bg-emerald-400"
+            >
+              <ClipboardList className="h-4 w-4" aria-hidden="true" />
+              <span>Pending Requests ({pendingCount})</span>
+            </Link>
+            <button
+              type="button"
+              onClick={handleRetry}
+              disabled={loading}
+              className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2 text-sm font-semibold text-emerald-950 shadow-sm transition-colors hover:bg-emerald-50 disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-4 w-4 ${loading ? "animate-spin" : ""}`}
+                aria-hidden="true"
+              />
+              <span>Refresh Stats</span>
+            </button>
+          </>
         }
       />
 
